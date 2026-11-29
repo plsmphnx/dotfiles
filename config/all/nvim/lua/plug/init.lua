@@ -33,3 +33,7 @@ require 'vscode'.setup {
 vim.cmd.colorscheme 'vscode'
 
 require 'guess-indent'.setup {}
+
+require 'plug.mini'
+require 'plug.pick'
+require 'plug.line'

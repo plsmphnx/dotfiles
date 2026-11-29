@@ -13,6 +13,13 @@ M.default = function(event)
     })
   end
 
+  if vim.wo.spell and #vim.spell.check(vim.fn.expand '<cword>') > 0 then
+    vim.list_extend(entries, {
+      { 'a', 'Spelling', '<C-\\><C-N><Cmd>lua Snacks.picker.spelling()<CR>' },
+      { 'a', '-2-',        '<Nop>' },
+    })
+  end
+
   vim.list_extend(entries, {
     { 'v', 'Cut',        '"+x' },
     { 'v', 'Copy',       '"+y' },

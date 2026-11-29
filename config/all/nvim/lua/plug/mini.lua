@@ -1,7 +1,6 @@
 for plug, config in pairs {
-  ai = {},
-  basics = { mappings = { enable = false } },
-  bufremove = {},
+  ai = { silent = true },
+  basics = { mappings = { enable = false }, silent = true },
   cmdline = {},
   colors = {},
   comment = {},
@@ -14,8 +13,9 @@ for plug, config in pairs {
     trailspace = { pattern = '%f[%s]%s*$', group = 'MiniTrailspace' },
   } },
   icons = { default = { directory = { hl = 'MiniIconsGrey' } } },
+  jump2d = { silent = true },
   move = {},
-  surround = {},
+  surround = { silent = true },
   trailspace = {},
 } do require('mini.' .. plug).setup(config) end
 

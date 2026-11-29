@@ -39,8 +39,11 @@ path+=($XDG_BIN_HOME .)
 typeset -U path PATH
 
 # fzf
-zstyle ':fzf-tab:*' fzf-flags --color=16 --bind=tab:accept
-source $ZSH_PLUGIN_DIR/fzf-tab/fzf-tab.zsh
+if (( $+commands[fzf] )); then
+    zstyle ':fzf-tab:*' fzf-flags --color=16 --bind=tab:accept
+    source $ZSH_PLUGIN_DIR/fzf-tab/fzf-tab.zsh
+    source <(fzf --zsh)
+fi
 
 # core plugins
 source $ZSH_PLUGIN_DIR/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh

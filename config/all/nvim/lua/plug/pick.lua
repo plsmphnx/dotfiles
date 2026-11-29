@@ -2,13 +2,7 @@ local icon = require 'icon'
 
 local function single_click(opts)
   return vim.tbl_deep_extend('force', {
-    win = {
-      list = {
-        keys = {
-          ['<LeftRelease>'] = { 'confirm', mode = { 'i', 'n', 'v' } },
-        }
-      }
-    }
+    win = { list = { keys = { ['<LeftRelease>'] = 'confirm' } } },
   }, opts or {})
 end
 
@@ -41,15 +35,9 @@ local function autojump(opts)
       end
     end,
     win = {
-      list = {
-        keys = {
-          ['<LeftRelease>'] = {
-            { 'jump', 'focus_list' },
-            mode = { 'i', 'n', 'v' },
-          }
-        }
-      }
+      list = { keys = { ['<LeftRelease>'] = { 'jump', 'focus_list' } } },
     },
+    actions = { confirm = { 'jump', 'close' } },
   }, persist(opts))
 end
 
@@ -65,6 +53,13 @@ for mode, prefix in pairs { [''] = '', i = '<Esc>' } do
     { mode, '\u{f01b4} Delete', prefix .. 'd',     true },
   })
 end
+
+local delta = setmetatable({}, {
+  __concat = function(str)
+    return str ..
+        'command: delta --paging=never --syntax-theme="Visual Studio Dark+"'
+  end
+})
 
 require 'snacks'.setup {
   bigfile = { enabled = true },
@@ -94,6 +89,7 @@ require 'snacks'.setup {
         showRandomTip = false,
       },
       disableStartupPopups = true,
+      git = { diffRenderers = { delta } },
     },
   },
   picker = {
@@ -134,8 +130,8 @@ require 'snacks'.setup {
         sort = { fields = { 'file:asc' } },
         win = { list = {
           keys = {
-            ['<LeftRelease>'] = { 'confirm', mode = { 'i', 'n', 'v' } },
-            ['<RightRelease>'] = { 'bufdelete', mode = { 'i', 'n', 'v' } },
+            ['<LeftRelease>'] = 'confirm',
+            ['<RightRelease>'] = 'bufdelete',
           },
           on_buf = function(win) vim.b[win.buf].menu = function() end end
         } },
@@ -199,7 +195,7 @@ require 'snacks'.setup {
       } },
     },
     actions = { quit = require 'edit.cmds'.quit },
-    on_close = require 'edit.keys'.insert
+    on_close = require 'edit'.insert
   },
   quickfile = { enabled = true },
   scope = { enabled = true },
@@ -226,12 +222,14 @@ _G.snacks_picker_close = function()
   end
 end
 
-vim.diagnostic.config { signs = { text = {
-  [vim.diagnostic.severity.ERROR] = icon.diagnostics.error,
-  [vim.diagnostic.severity.WARN]  = icon.diagnostics.warn,
-  [vim.diagnostic.severity.HINT]  = icon.diagnostics.hint,
-  [vim.diagnostic.severity.INFO]  = icon.diagnostics.info,
-} } }
+local group = vim.api.nvim_create_augroup('SnacksPickerRefresh', { clear = true })
+local function refresh_pickers(source)
+  for _, picker in ipairs(Snacks.picker.get { source = source }) do
+    vim.schedule(function()
+      if not picker.closed then picker:find { refresh = true } end
+    end)
+  end
+end
 
 vim.api.nvim_create_autocmd({
   'BufAdd',
@@ -240,14 +238,13 @@ vim.api.nvim_create_autocmd({
   'BufWipeout',
   'BufModifiedSet',
 }, {
-  group = vim.api.nvim_create_augroup('SnacksBuffersRefresh', { clear = true }),
+  group = group,
   callback = function(event)
-    if vim.bo[event.buf].buflisted then
-      for _, picker in ipairs(Snacks.picker.get { source = 'buffers' }) do
-        vim.schedule(function()
-          if not picker.closed then picker:find { refresh = true } end
-        end)
-      end
-    end
-  end,
+    if vim.bo[event.buf].buflisted then refresh_pickers 'buffers' end
+  end
+})
+
+vim.api.nvim_create_autocmd('DiagnosticChanged', {
+  group = group,
+  callback = function() refresh_pickers 'diagnostics_buffer' end
 })

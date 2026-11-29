@@ -7,4 +7,11 @@ M.diagnostics = {
   info  = '\u{ea74}',
 }
 
+vim.diagnostic.config { signs = { text = {
+  [vim.diagnostic.severity.ERROR] = M.diagnostics.error,
+  [vim.diagnostic.severity.WARN]  = M.diagnostics.warn,
+  [vim.diagnostic.severity.HINT]  = M.diagnostics.hint,
+  [vim.diagnostic.severity.INFO]  = M.diagnostics.info,
+} } }
+
 return M

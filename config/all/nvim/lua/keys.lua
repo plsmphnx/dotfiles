@@ -13,8 +13,8 @@ util.keys {
     f1 = function() Snacks.picker.help { pattern = util.sel() } end,
     f2 = function() Snacks.picker.pickers() end,
     f11 = function() vim.lsp.buf.hover() end,
-    f12 = function() Snacks.picker.lsp_definitions() end,
-    m_g = function() Snacks.lazygit.open() end,
+    f12 = '<C-\\><C-N><Cmd>lua Snacks.picker.lsp_definitions()<CR>',
+    a_g = function() Snacks.lazygit.open() end,
   },
   [{ '', '!', 't' }] = {
     c_q = cmds.quit,

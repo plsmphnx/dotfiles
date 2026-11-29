@@ -8,12 +8,8 @@ vim.g.clipboard = 'osc52'
 
 require 'vim._core.ui2'.enable { msg = { targets = 'msg' } }
 
-require 'plug.misc'
-require 'plug.mini'
-require 'plug.pick'
-require 'plug.line'
-
-require 'edit.keys'
+require 'plug'
+require 'edit'
 require 'opts'
 require 'keys'
 require 'menu'
