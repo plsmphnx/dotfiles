@@ -34,17 +34,11 @@ EOF
     cat >> "$1.socket" << EOF
 [Unit]
 PartOf=$4
-Before=$4
+After=$4
 EOF
     cat >> "$1@.service" << EOF
 [Unit]
 PartOf=$4
-EOF
-  fi
-  if [ -n "$5" ]; then
-    cat >> "$1.socket" << EOF
-Requires=$5
-After=$5
 EOF
   fi
 }
@@ -61,6 +55,8 @@ EOF
 [Service]
 Type=oneshot
 ExecStart=$3
+StandardInput=socket
+StandardOutput=socket
 EOF
 }
 
@@ -86,22 +82,13 @@ ExecStartPre="$(realpath "$0")" reset
 ExecStart=/usr/bin/virsh start "$NAME"
 ExecStop=/usr/bin/virsh shutdown "$NAME"
 EOF
-    cat > "$SYSD/$NAME-vsock.service" << EOF
-[Unit]
-PartOf=$NAME.service
-[Service]
-Type=oneshot
-RemainAfterExit=yes
-Environment=LIBVIRT_DEFAULT_URI=qemu:///session
-ExecStart=/usr/bin/virsh uri
-EOF
 
     socatd "$SYSD/$NAME-dbus" vsock:2:$PORT_DBUS \
       'UNIX-CONNECT:"$${DBUS_SESSION_BUS_ADDRESS#*=}"' \
-      "$NAME.service" "$NAME-vsock.service"
+      "$NAME.service"
     socatd "$SYSD/$NAME-x" vsock:2:$PORT_X \
       'UNIX-CONNECT:/tmp/.X11-unix/X$$(echo $$DISPLAY | cut -c2-)' \
-      "$NAME.service" "$NAME-vsock.service"
+      "$NAME.service"
     socatd "$SYSD/$NAME-pcscd" /run/pcscd/pcscd.comm \
       VSOCK-CONNECT:$SOCK:$PORT_PCSCD \
       "$NAME.service"
@@ -111,7 +98,7 @@ EOF
     cat > "$DBUS/com.microsoft.identity.broker1.service" << END
 [D-BUS Service]
 Name=com.microsoft.identity.broker1
-Exec=/usr/bin/socat -u /dev/null VSOCK-CONNECT:$SOCK:$PORT_BROKER
+Exec=/usr/bin/socat STDIO VSOCK-CONNECT:$SOCK:$PORT_BROKER
 END
     ;;
 
@@ -236,9 +223,8 @@ EOF
 
     runuser -u "$2" -- "$(realpath "$0")" local
     systemctl --user --machine "$2@" enable \
-      broker.socket portal.socket vdbus.socket vx.socket
-    systemctl --user --machine "$2@" mask \
-      dbus.socket gnome-keyring-daemon.socket
+      broker.socket intune-agent.timer portal.socket vdbus.socket vx.socket
+    systemctl --user --machine "$2@" mask dbus.socket
     loginctl enable-linger "$2"
 
     cat > /etc/dracut.conf.d/90-luks-tpm2.conf << EOF
@@ -270,6 +256,12 @@ EOF
     socatd "$SYSD/vdbus" %t/bus VSOCK-CONNECT:2:$PORT_DBUS
     socatd "$SYSD/vx" /tmp/.X11-unix/X0 VSOCK-CONNECT:2:$PORT_X
 
+    mkdir "$SYSD/intune-agent.timer.d"
+    cat > "$SYSD/intune-agent.timer.d/override.conf" << EOF
+[Install]
+WantedBy=timers.target
+EOF
+
     cat > "$ENVD/env.conf" << 'EOF'
 DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus
 DISPLAY=:0
@@ -289,6 +281,6 @@ EOF
     ;;
 
   portal)
-    socat -u /dev/null VSOCK-CONNECT:$SOCK:$PORT_PORTAL
+    socat STDIO VSOCK-CONNECT:$SOCK:$PORT_PORTAL
     ;;
 esac

@@ -35,7 +35,7 @@ local function autojump(opts)
       end
     end,
     win = {
-      list = { keys = { ['<LeftRelease>'] = { 'jump', 'focus_list' } } },
+      list = { keys = { ['<LeftRelease>'] = { { 'jump', 'focus_list' } } } },
     },
     actions = { confirm = { 'jump', 'close' } },
   }, persist(opts))
@@ -44,13 +44,13 @@ end
 local explorer_menu = {}
 for mode, prefix in pairs { [''] = '', i = '<Esc>' } do
   vim.list_extend(explorer_menu, {
-    { mode, '\u{f0214} Create', prefix .. 'a',     true },
-    { mode, '-1-',              '<Nop>' },
-    { mode, '\u{eb57} HSplit',  prefix .. '<C-S>', true },
-    { mode, '\u{eb56} VSplit',  prefix .. '<C-V>', true },
-    { mode, '-2-',              '<Nop>' },
-    { mode, '\u{f0455} Rename', prefix .. 'r',     true },
-    { mode, '\u{f01b4} Delete', prefix .. 'd',     true },
+    { mode, '\u{f0214} \u{2502}Create', prefix .. 'a',     true },
+    { mode, '-1-',                      '<Nop>' },
+    { mode, '\u{eb57} \u{2502}HSplit',  prefix .. '<C-S>', true },
+    { mode, '\u{eb56} \u{2502}VSplit',  prefix .. '<C-V>', true },
+    { mode, '-2-',                      '<Nop>' },
+    { mode, '\u{f0455} \u{2502}Rename', prefix .. 'r',     true },
+    { mode, '\u{f01b4} \u{2502}Delete', prefix .. 'd',     true },
   })
 end
 
@@ -90,6 +90,7 @@ require 'snacks'.setup {
       },
       disableStartupPopups = true,
       git = { diffRenderers = { delta } },
+      quitOnTopLevelReturn = true,
     },
   },
   picker = {
@@ -102,23 +103,7 @@ require 'snacks'.setup {
       Hint = icon.diagnostics.hint .. ' ',
       Info = icon.diagnostics.info .. ' ',
     } },
-    layout = { preset = 'horizontal' },
     layouts = {
-      horizontal = {
-        layout = {
-          width = 7 / 8,
-          height = 7 / 8,
-          box = 'vertical',
-          { win = 'preview', height = 1 / 2, border = true },
-          {
-            box = 'vertical',
-            border = true,
-            title = '{title} {live}',
-            { win = 'input', height = 1, border = 'bottom' },
-            { win = 'list' },
-          },
-        },
-      },
       ivy = { layout = { height = 1 / 4 } },
       sidebar = { layout = { width = 1 / 5 } },
     },
@@ -179,21 +164,16 @@ require 'snacks'.setup {
       lsp_references = autojump { layout = { hidden = { 'input' } } },
       pickers = single_click { layout = 'vscode' },
       select = single_click {},
+      spelling = single_click {},
     },
-    win = {
-      input = { keys = {
-        ['<Esc>'] = { 'cancel', mode = { 'i', 'n', 'v' } },
-        ['<C-Q>'] = { 'quit', mode = { 'i', 'n', 'v' } },
-      } },
-      list = { keys = {
-        ['<Esc>'] = { 'cancel', mode = { 'i', 'n', 'v' } },
-        ['<C-Q>'] = { 'quit', mode = { 'i', 'n', 'v' } },
-      } },
-      preview = { keys = {
-        ['<Esc>'] = { 'cancel', mode = { 'i', 'n', 'v' } },
-        ['<C-Q>'] = { 'quit', mode = { 'i', 'n', 'v' } },
-      } },
-    },
+    win = vim.tbl_map(function()
+      return {
+        keys = {
+          ['<Esc>'] = { 'cancel', mode = { 'i', 'n', 'v' } },
+          ['<C-Q>'] = { 'quit', mode = { 'i', 'n', 'v' } },
+        }
+      }
+    end, { input = true, list = true, preview = true }),
     actions = { quit = require 'edit.cmds'.quit },
     on_close = require 'edit'.insert
   },

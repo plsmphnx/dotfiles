@@ -1,34 +1,39 @@
 local M = {}
 
+local function vimcmd(cmd) return '<Cmd>lua vim.' .. cmd .. '()<CR>' end
+local function picker(cmd)
+  return '<C-\\><C-N><Cmd>lua Snacks.picker.' .. cmd .. '()<CR>'
+end
+
 M.default = function(event)
   local entries = {}
 
   if vim.lsp.get_clients { bufnr = event.buf }[1] then
     vim.list_extend(entries, {
-      { 'a', 'Actions',     '<Cmd>lua vim.lsp.buf.code_action()<CR>' },
-      { 'a', 'Diagnostics', '<Cmd>lua vim.diagnostic.open_float()<CR>' },
-      { 'a', 'Definitions', '<C-\\><C-N><Cmd>lua Snacks.picker.lsp_definitions()<CR>' },
-      { 'a', 'References',  '<C-\\><C-N><Cmd>lua Snacks.picker.lsp_references()<CR>' },
-      { 'a', '-1-',         '<Nop>' },
+      { 'a', '\u{ec40} \u{2502}Actions',     vimcmd 'lsp.buf.code_action' },
+      { 'a', '\u{ea6c} \u{2502}Diagnostics', vimcmd 'diagnostic.open_float' },
+      { 'a', '\u{ec5e} \u{2502}Definitions', picker 'lsp_definitions' },
+      { 'a', '\u{eb36} \u{2502}References',  picker 'lsp_references' },
+      { 'a', '-1-',                          '<Nop>' },
     })
   end
 
   if vim.wo.spell and #vim.spell.check(vim.fn.expand '<cword>') > 0 then
     vim.list_extend(entries, {
-      { 'a', 'Spelling', '<C-\\><C-N><Cmd>lua Snacks.picker.spelling()<CR>' },
-      { 'a', '-2-',        '<Nop>' },
+      { 'a', '\u{efb3} \u{2502}Spelling', picker 'spelling' },
+      { 'a', '-2-',                       '<Nop>' },
     })
   end
 
   vim.list_extend(entries, {
-    { 'v', 'Cut',        '"+x' },
-    { 'v', 'Copy',       '"+y' },
-    { 'a', 'Paste',      '"+gP' },
-    { 'v', 'Paste',      '"+P' },
-    { 'v', 'Delete',     '"_x' },
-    { 'n', 'Select All', 'ggVG' },
-    { 'v', 'Select All', 'gg0oG$' },
-    { 'i', 'Select All', '<C-Home><C-O>VG' },
+    { 'v', '\u{f0c4} \u{2502}Cut',         '"+x' },
+    { 'v', '\u{f0c5} \u{2502}Copy',        '"+y' },
+    { 'a', '\u{f0ea} \u{2502}Paste',       '"+gP' },
+    { 'v', '\u{f0ea} \u{2502}Paste',       '"+P' },
+    { 'v', '\u{ee23} \u{2502}Delete',      '"_x' },
+    { 'n', '\u{f0489} \u{2502}Select All', 'ggVG' },
+    { 'v', '\u{f0489} \u{2502}Select All', 'gg0oG$' },
+    { 'i', '\u{f0489} \u{2502}Select All', '<C-Home><C-O>VG' },
   })
 
   return entries

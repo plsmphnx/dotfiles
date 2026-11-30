@@ -1,6 +1,29 @@
+local clue = require 'mini.clue'
+
 for plug, config in pairs {
   ai = { silent = true },
   basics = { mappings = { enable = false }, silent = true },
+  clue = {
+    triggers = {
+      { mode = { 'n', 'x' }, keys = '<Leader>' },
+      { mode = 'n',          keys = '[' },
+      { mode = 'n',          keys = ']' },
+      { mode = { 'n', 'x' }, keys = 'g' },
+      { mode = { 'n', 'x' }, keys = "'" },
+      { mode = { 'n', 'x' }, keys = '`' },
+      { mode = { 'n', 'x' }, keys = '"' },
+      { mode = { 'i', 'c' }, keys = '<C-r>' },
+      { mode = 'n',          keys = '<C-w>' },
+      { mode = { 'n', 'x' }, keys = 'z' },
+    },
+    clues = vim.tbl_map(function(c) return clue.gen_clues[c]() end,
+      { 'square_brackets', 'g', 'marks', 'registers', 'windows', 'z' }),
+    window = {
+      config = { width = 'auto' },
+      scroll_down = '<C-Down>',
+      scroll_up = '<C-Up>',
+    },
+  },
   cmdline = {},
   colors = {},
   comment = {},
