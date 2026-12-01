@@ -2,7 +2,7 @@ local clue = require 'mini.clue'
 
 for plug, config in pairs {
   ai = { silent = true },
-  basics = { mappings = { enable = false }, silent = true },
+  basics = { mappings = { basic = false }, silent = true },
   clue = {
     triggers = {
       { mode = { 'n', 'x' }, keys = '<Leader>' },
@@ -38,6 +38,12 @@ for plug, config in pairs {
   icons = { default = { directory = { hl = 'MiniIconsGrey' } } },
   jump2d = { silent = true },
   move = {},
+  pairs = { mappings = {
+    ['('] = { neigh_pattern = '^[^\\]%s' },
+    ['['] = { neigh_pattern = '^[^\\]%s' },
+    ['{'] = { neigh_pattern = '^[^\\]%s' },
+  } },
+  splitjoin = {},
   surround = { silent = true },
   trailspace = {},
 } do require('mini.' .. plug).setup(config) end
@@ -63,16 +69,3 @@ vim.api.nvim_create_autocmd('ModeChanged', {
         and 'inclusive' or 'exclusive'
   end
 })
-
-vim.keymap.set('s', '/', '<Esc>gc', { remap = true, silent = true })
-
-for l, r in pairs {
-  ['('] = ')',
-  ['['] = ']',
-  ['{'] = '}',
-  ['<'] = '>',
-  ["'"] = "'",
-  ['"'] = '"',
-} do
-  vim.keymap.set('s', l, '<Esc>sa' .. r, { remap = true, silent = true })
-end

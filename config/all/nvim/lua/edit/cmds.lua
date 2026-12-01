@@ -33,13 +33,14 @@ end
 M.confirm = function(buf, next, ...)
   local args = { ... }
   local name = vim.api.nvim_buf_get_name(buf or 0)
-  if name == '' then name = '[No Name]' end
-  vim.ui.select({ 'Yes', 'No' }, {
-    prompt = 'Save ' .. name .. '?',
+  if name == '' then name = vim.fn.gettext 'Untitled' end
+  local opts = vim.split(vim.fn.gettext '&Yes\n&No':gsub('&', ''), '\n')
+  vim.ui.select(opts, {
+    prompt = string.format(vim.fn.gettext 'Save changes to "%s"?', name),
   }, function(item)
-    if item == 'Yes' then
+    if item == opts[1] then
       M.save(buf, next, unpack(args))
-    elseif item == 'No' and next then
+    elseif item == opts[2] and next then
       next(unpack(args))
     end
   end)
@@ -58,12 +59,24 @@ M.quit = function()
   M.confirm(first, next, unpack(unsaved))
 end
 
-M.home = function()
+M.smart_home = function()
   local col = vim.fn.col '.'
   for _, cmd in ipairs { 'g^', 'g0', '^', '0' } do
     vim.cmd.normal { cmd, bang = true }
     local new = vim.fn.col '.'
     if new < col then return end
+    col = new
+  end
+end
+
+M.smart_end = function()
+  local col = vim.fn.col '.'
+  for _, cmd in ipairs(
+    vim.fn.mode() == 'i' and { 'g_l', 'g$', '$', 'l' } or { 'g_', 'g$', '$' }
+  ) do
+    vim.cmd.normal { cmd, bang = true }
+    local new = vim.fn.col '.'
+    if new > col then return end
     col = new
   end
 end

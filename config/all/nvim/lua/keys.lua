@@ -18,7 +18,8 @@ util.keys {
     c_q = cmds.quit,
   },
   [{ 'i', 'n' }] = {
-    home = cmds.home,
+    Home = cmds.smart_home,
+    End = cmds.smart_end,
   },
   [{ 'i' }] = {
     s_tab = function() MiniMove.move_line 'left' end,
@@ -29,7 +30,17 @@ util.keys {
   },
 }
 
-vim.keymap.set('', 'gr', '<Nop>', { silent = true })
+local brackets = {
+  ['('] = ')',
+  ['['] = ']',
+  ['{'] = '}',
+  ['<'] = '>',
+  ["'"] = "'",
+  ['"'] = '"',
+  ['`'] = '`',
+}
+
+--------------------------------------------------------------------------------
 
 vim.keymap.set('i', '<Tab>', function()
   return vim.fn.pumvisible() == 1 and (
@@ -37,6 +48,48 @@ vim.keymap.set('i', '<Tab>', function()
     and '<C-N><C-Y>' or '<C-Y>'
   ) or '<Tab>'
 end, { expr = true })
+
+for _, c in ipairs { ',', '.', ':', ';', '!', '?', '=', '<CR>' } do
+  vim.keymap.set('i', c, c .. '<C-G>u', { silent = true, nowait = true })
+end
+
+for o, c in pairs(brackets) do
+  vim.keymap.set('i', c, '<C-G>u' .. o, { silent = true, nowait = true })
+  vim.keymap.set('i', c, c .. '<C-G>u', { silent = true, nowait = true })
+end
+
+--------------------------------------------------------------------------------
+
+vim.keymap.set('n', 'gr', '<Nop>', { silent = true })
+
+for key, val in pairs {
+  a = 'code_action',
+  d = 'definitions',
+  D = 'declarations',
+  i = 'implementations',
+  n = 'rename',
+  r = 'references',
+  t = 'type_definitions',
+} do
+  vim.keymap.set('n', 'gr' .. key, Snacks.picker['lsp_' .. val]
+    and '<C-\\><C-N><Cmd>lua Snacks.picker.lsp_' .. val .. '()<CR>'
+    or '<Cmd>lua vim.lsp.buf.' .. val .. '()<CR>',
+    { silent = true, desc = val:gsub('_', ' ') })
+end
+
+vim.keymap.set('n', 'grx',
+  '<Cmd>lua vim.lsp.codelens.run()<CR>',
+  { silent = true, desc = 'codelens' })
+
+--------------------------------------------------------------------------------
+
+vim.keymap.set('s', '/', '<Esc>gc', { remap = true, silent = true })
+
+for l, r in pairs(brackets) do
+  vim.keymap.set('s', l, '<Esc>sa' .. r, { remap = true, silent = true })
+end
+
+--------------------------------------------------------------------------------
 
 local timer = vim.uv.new_timer()
 local function replay(key)
