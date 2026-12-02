@@ -36,7 +36,7 @@ M.confirm = function(buf, next, ...)
   if name == '' then name = vim.fn.gettext 'Untitled' end
   local opts = vim.split(vim.fn.gettext '&Yes\n&No':gsub('&', ''), '\n')
   vim.ui.select(opts, {
-    prompt = string.format(vim.fn.gettext 'Save changes to "%s"?', name),
+    prompt = vim.fn.gettext 'Save changes to "%s"?':format(name),
   }, function(item)
     if item == opts[1] then
       M.save(buf, next, unpack(args))

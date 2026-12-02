@@ -27,6 +27,9 @@ require 'vscode'.setup {
     MiniIconsPurple = { fg = c.vscViolet },
     MiniIconsRed = { fg = c.vscRed },
     MiniIconsYellow = { fg = c.vscYellow },
+
+    MiniJump2dSpot = { fg = c.vscFront },
+    MiniJump2dSpotAhead = { fg = c.vscGray },
   },
 }
 

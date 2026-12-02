@@ -5,7 +5,6 @@ for plug, config in pairs {
   basics = { mappings = { basic = false }, silent = true },
   clue = {
     triggers = {
-      { mode = { 'n', 'x' }, keys = '<Leader>' },
       { mode = 'n',          keys = '[' },
       { mode = 'n',          keys = ']' },
       { mode = { 'n', 'x' }, keys = 'g' },
@@ -20,8 +19,8 @@ for plug, config in pairs {
       { 'square_brackets', 'g', 'marks', 'registers', 'windows', 'z' }),
     window = {
       config = { width = 'auto' },
-      scroll_down = '<C-Down>',
-      scroll_up = '<C-Up>',
+      scroll_down = '<Down>',
+      scroll_up = '<Up>',
     },
   },
   cmdline = {},
@@ -36,13 +35,13 @@ for plug, config in pairs {
     trailspace = { pattern = '%f[%s]%s*$', group = 'MiniTrailspace' },
   } },
   icons = { default = { directory = { hl = 'MiniIconsGrey' } } },
-  jump2d = { silent = true },
+  jump2d = {
+    spotter = require 'mini.jump2d'.builtin_opts.word_start.spotter,
+    view = { n_steps_ahead = 8 },
+    silent = true,
+  },
   move = {},
-  pairs = { mappings = {
-    ['('] = { neigh_pattern = '^[^\\]%s' },
-    ['['] = { neigh_pattern = '^[^\\]%s' },
-    ['{'] = { neigh_pattern = '^[^\\]%s' },
-  } },
+  pairs = {},
   splitjoin = {},
   surround = { silent = true },
   trailspace = {},
@@ -55,6 +54,20 @@ MiniColors.get_colorscheme():add_transparency {
   statuscolumn = true,
   statusline = true,
 }:apply()
+
+local pairs_open = MiniPairs.open
+MiniPairs.open = function(ps, pat)
+  return '\7u' .. pairs_open(ps, pat .. '[%p%s]')
+end
+local pairs_close = MiniPairs.close
+MiniPairs.close = function(ps, pat)
+  return pairs_close(ps, pat) .. '\7u'
+end
+local pairs_closeopen = MiniPairs.closeopen
+MiniPairs.closeopen = function(ps, pat)
+  local res = pairs_closeopen(ps, pat)
+  return res:find('\7u', 1, true) and res or (res .. '\7u')
+end
 
 vim.api.nvim_create_autocmd('FileType', {
   pattern = 'snacks_*',

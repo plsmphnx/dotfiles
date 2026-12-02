@@ -30,16 +30,6 @@ util.keys {
   },
 }
 
-local brackets = {
-  ['('] = ')',
-  ['['] = ']',
-  ['{'] = '}',
-  ['<'] = '>',
-  ["'"] = "'",
-  ['"'] = '"',
-  ['`'] = '`',
-}
-
 --------------------------------------------------------------------------------
 
 vim.keymap.set('i', '<Tab>', function()
@@ -49,18 +39,13 @@ vim.keymap.set('i', '<Tab>', function()
   ) or '<Tab>'
 end, { expr = true })
 
-for _, c in ipairs { ',', '.', ':', ';', '!', '?', '=', '<CR>' } do
-  vim.keymap.set('i', c, c .. '<C-G>u', { silent = true, nowait = true })
-end
-
-for o, c in pairs(brackets) do
-  vim.keymap.set('i', c, '<C-G>u' .. o, { silent = true, nowait = true })
+for _, c in ipairs { ',', '.', ';', ':', '!', '?', '=', '<CR>' } do
   vim.keymap.set('i', c, c .. '<C-G>u', { silent = true, nowait = true })
 end
 
 --------------------------------------------------------------------------------
 
-vim.keymap.set('n', 'gr', '<Nop>', { silent = true })
+vim.keymap.set('n', 'gr', '<Nop>', { silent = true, desc = '+LSP' })
 
 for key, val in pairs {
   a = 'code_action',
@@ -85,7 +70,15 @@ vim.keymap.set('n', 'grx',
 
 vim.keymap.set('s', '/', '<Esc>gc', { remap = true, silent = true })
 
-for l, r in pairs(brackets) do
+for l, r in pairs {
+  ['('] = ')',
+  ['['] = ']',
+  ['{'] = '}',
+  ['<'] = '>',
+  ["'"] = "'",
+  ['"'] = '"',
+  ['`'] = '`',
+} do
   vim.keymap.set('s', l, '<Esc>sa' .. r, { remap = true, silent = true })
 end
 
