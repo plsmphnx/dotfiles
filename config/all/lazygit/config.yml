@@ -1,0 +1,10 @@
+gui:
+  fileTreeSortOrder: foldersFirst
+  showCommandLog: false
+  showBottomLine: false
+  showRandomTip: false
+disableStartupPopups: true
+git:
+  diffRenderers:
+    - command: delta --paging=never --{{colorScheme}}
+quitOnTopLevelReturn: true

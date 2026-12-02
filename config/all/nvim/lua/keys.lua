@@ -82,6 +82,15 @@ for l, r in pairs {
   vim.keymap.set('s', l, '<Esc>sa' .. r, { remap = true, silent = true })
 end
 
+vim.keymap.set('', '<S-CR>', function()
+  MiniJump2d.start({
+    hooks = {
+      before_start = function() vim.cmd '%foldclose' end,
+      after_jump = function() vim.cmd '%foldopen' end,
+    }
+  })
+end, { silent = true })
+
 --------------------------------------------------------------------------------
 
 local timer = vim.uv.new_timer()

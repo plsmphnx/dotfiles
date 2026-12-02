@@ -3,9 +3,11 @@ local M = {}
 local util = require 'edit.util'
 
 local function save(buf)
-  vim.cmd.bufdo { 'update', mods = { noautocmd = true }, range = {
-    buf or vim.api.nvim_get_current_buf()
-  } }
+  if buf and buf ~= vim.api.nvim_get_current_buf() then
+    vim.cmd.bufdo { 'update', mods = { noautocmd = true }, range = { buf } }
+  else
+    vim.cmd.update()
+  end
 end
 
 M.save = function(buf, next, ...)

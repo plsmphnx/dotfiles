@@ -11,7 +11,6 @@ M.default = function(event)
   if vim.lsp.get_clients { bufnr = event.buf }[1] then
     vim.list_extend(entries, {
       { 'a', '\u{ec40} \u{2502}Actions',     vimcmd 'lsp.buf.code_action' },
-      { 'a', '\u{ea6c} \u{2502}Diagnostics', vimcmd 'diagnostic.open_float' },
       { 'a', '\u{ec5e} \u{2502}Definitions', picker 'lsp_definitions' },
       { 'a', '\u{eb36} \u{2502}References',  picker 'lsp_references' },
       { 'a', '-1-',                          '<Nop>' },

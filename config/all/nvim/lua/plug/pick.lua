@@ -81,17 +81,7 @@ require 'snacks'.setup {
   },
   lazygit = {
     enabled = true,
-    config = {
-      gui = {
-        fileTreeSortOrder = 'foldersFirst',
-        showCommandLog = false,
-        showBottomLine = false,
-        showRandomTip = false,
-      },
-      disableStartupPopups = true,
-      git = { diffRenderers = { delta } },
-      quitOnTopLevelReturn = true,
-    },
+    config = { git = { diffRenderers = { delta } } },
   },
   picker = {
     enabled = true,

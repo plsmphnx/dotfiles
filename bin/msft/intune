@@ -33,6 +33,7 @@ EOF
   if [ -n "$4" ]; then
     cat >> "$1.socket" << EOF
 [Unit]
+DefaultDependencies=no
 PartOf=$4
 After=$4
 EOF
