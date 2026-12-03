@@ -18,7 +18,7 @@ for plug, config in pairs {
     clues = vim.tbl_map(function(c) return clue.gen_clues[c]() end,
       { 'square_brackets', 'g', 'marks', 'registers', 'windows', 'z' }),
     window = {
-      config = { width = 'auto' },
+      config = { width = 50 },
       scroll_down = '<Down>',
       scroll_up = '<Up>',
     },
@@ -27,13 +27,13 @@ for plug, config in pairs {
   colors = {},
   comment = {},
   completion = {
-    delay = { signature = 10^8 },
+    delay = { signature = 10 ^ 8 },
     fallback_action = function()
       if #vim.lsp.get_clients { bufnr = 0 } == 0 then
         vim.api.nvim_feedkeys('\14', 'n', false)
       end
     end,
-},
+  },
   diff = { view = {
     style = 'sign',
     signs = { add = '\u{2590}', change = '\u{2590}', delete = '\u{2582}' },

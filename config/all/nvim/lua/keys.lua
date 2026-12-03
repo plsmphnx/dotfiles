@@ -16,6 +16,8 @@ util.keys {
   },
   [{ '', '!', 't' }] = {
     c_q = cmds.quit,
+    a_scrollwheelup = '<ScrollWheelLeft>',
+    a_scrollwheeldown = '<ScrollWheelRight>',
   },
   [{ 'i', 'n' }] = {
     Home = cmds.smart_home,

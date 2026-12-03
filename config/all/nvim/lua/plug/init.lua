@@ -30,6 +30,13 @@ require 'vscode'.setup {
 
     MiniJump2dSpot = { fg = c.vscFront },
     MiniJump2dSpotAhead = { fg = c.vscGray },
+
+    MiniStatuslineModeNormal = { fg = '#000000', bg = c.vscBlue },
+    MiniStatuslineModeInsert = { fg = '#000000', bg = c.vscGreen },
+    MiniStatuslineModeVisual = { fg = '#000000', bg = c.vscOrange },
+    MiniStatuslineModeReplace = { fg = '#000000', bg = c.vscRed },
+    MiniStatuslineModeCommand = { fg = '#000000', bg = c.vscViolet },
+    MiniStatuslineModeOther = { fg = '#000000', bg = c.vscYellow },
   },
 }
 
@@ -39,4 +46,3 @@ require 'guess-indent'.setup {}
 
 require 'plug.mini'
 require 'plug.pick'
-require 'plug.line'

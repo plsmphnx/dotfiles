@@ -1,8 +1,8 @@
+local stat = require 'stat'
 function _G.title()
-  if not vim.g.lastlistbuf then return 'Nvim' end
-  local file = vim.api.nvim_buf_get_name(vim.g.lastlistbuf)
-  return (file == '' and '[No Name]' or vim.fn.fnamemodify(file, ':t')) ..
-      (vim.bo[vim.g.lastlistbuf].modified and ' [+]' or '')
+  return vim.api.nvim_eval_statusline('%t%m%r', {
+    winid = vim.api.nvim_win_is_valid(stat.win or 0) and stat.win or nil
+  }).str
 end
 
 require 'edit.util'.opts {
@@ -17,8 +17,8 @@ require 'edit.util'.opts {
   fillchars = {
     eob = ' ',
     lastline = '\u{2026}',
-    -- stl = '\u{2500}',
-    -- stlnc = '\u{2500}',
+    stl = '\u{2500}',
+    stlnc = '\u{2500}',
   },
 
   modeline = false,

@@ -5,7 +5,7 @@ util.keys {
   i = {
     esc = '<C-O>',
     s_esc = '<Esc>',
-    c_v = '<Cmd>normal! "+gP<CR>',
+    c_v = '<C-R>+',
     c_z = '<Cmd>undo<CR>',
     c_y = '<Cmd>redo<CR>',
     ['2-LeftMouse'] = '<C-O>viw<C-G>',
@@ -71,17 +71,4 @@ for mode, cmd in pairs {
       end, { silent = true, expr = true })
     end
   end
-end
-
-for dir, cmd in pairs { Up = 'zh', Down = 'zl' } do
-  vim.keymap.set({ '', '!', 't' }, '<M-ScrollWheel' .. dir .. '>', function()
-    local winid = vim.fn.getmousepos().winid
-    if not vim.api.nvim_win_is_valid(winid) then
-      winid = vim.api.nvim_get_current_win()
-    end
-    local step = tonumber(vim.o.mousescroll:match('hor:(%d+)')) or 6
-    vim.api.nvim_win_call(winid, function()
-      vim.cmd.normal { step .. cmd, bang = true }
-    end)
-  end, { silent = true })
 end

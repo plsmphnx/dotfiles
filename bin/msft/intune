@@ -79,9 +79,8 @@ Before=sleep.target
 Type=oneshot
 RemainAfterExit=yes
 Environment=LIBVIRT_DEFAULT_URI=qemu:///session
-ExecStartPre="$(realpath "$0")" reset
-ExecStart=/usr/bin/virsh start "$NAME"
-ExecStop=/usr/bin/virsh shutdown "$NAME"
+ExecStart="$(realpath "$0")" start
+ExecStop="$(realpath "$0")" stop
 EOF
 
     socatd "$SYSD/$NAME-dbus" vsock:2:$PORT_DBUS \
@@ -277,11 +276,16 @@ set +a
 EOF
     ;;
 
-  reset)
+  start)
     virsh define <(virsh dumpxml "$NAME" | sed -E '/<loader|<nvram/d')
+    exec virsh start "$NAME"
+    ;;
+
+  stop)
+    exec virsh shutdown "$NAME"
     ;;
 
   portal)
-    socat STDIO VSOCK-CONNECT:$SOCK:$PORT_PORTAL
+    exec socat STDIO VSOCK-CONNECT:$SOCK:$PORT_PORTAL
     ;;
 esac
