@@ -13,6 +13,7 @@ M.default = function(event)
       { 'a', '\u{ec40} \u{2502}Actions',     vimcmd 'lsp.buf.code_action' },
       { 'a', '\u{ec5e} \u{2502}Definitions', picker 'lsp_definitions' },
       { 'a', '\u{eb36} \u{2502}References',  picker 'lsp_references' },
+      { 'a', '\u{ebb9} \u{2502}Types',       picker 'lsp_type_definitions' },
       { 'a', '-1-',                          '<Nop>' },
     })
   end

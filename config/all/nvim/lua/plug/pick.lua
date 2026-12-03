@@ -128,7 +128,7 @@ require 'snacks'.setup {
             return { text = ft }
           end, vim.fn.getcompletion('', 'filetype'))
         end,
-        layout = 'vscode',
+        layout = { preset = 'vscode', layout = { relative = 'win' } },
         format = function(item)
           return {
             { MiniIcons.get('filetype', item.text) },
@@ -154,7 +154,7 @@ require 'snacks'.setup {
       lsp_references = autojump { layout = { hidden = { 'input' } } },
       pickers = single_click { layout = 'vscode' },
       select = single_click {},
-      spelling = single_click {},
+      spelling = single_click { layout = { layout = { relative = 'win' } } },
     },
     win = vim.tbl_map(function()
       return {
