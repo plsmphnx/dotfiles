@@ -8,11 +8,13 @@ vim.g.clipboard = 'osc52'
 
 require 'vim._core.ui2'.enable { msg = { targets = 'msg' } }
 
+require 'last'
 require 'plug'
 require 'edit'
 require 'opts'
 require 'keys'
 require 'menu'
+-- require 'line'
 
 vim.diagnostic.config {
   severity_sort = true,
