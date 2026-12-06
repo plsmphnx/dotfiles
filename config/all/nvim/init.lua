@@ -30,10 +30,10 @@ vim.api.nvim_create_autocmd('CursorMovedI', {
 
 vim.api.nvim_create_autocmd('LspProgress', {
   group = vim.api.nvim_create_augroup('LspProgressEcho', { clear = true }),
-  callback = function(event)
-    local value = event.data.params.value
+  callback = function(ev)
+    local value = ev.data.params.value
     vim.api.nvim_echo({ { value.message or '\u{f012c} ' } }, false, {
-      id = 'lsp.' .. event.data.params.token,
+      id = 'lsp.' .. ev.data.params.token,
       kind = 'progress',
       source = 'vim.lsp',
       title = value.title,
@@ -45,7 +45,7 @@ vim.api.nvim_create_autocmd('LspProgress', {
 
 vim.api.nvim_create_autocmd('FileType', {
   group = vim.api.nvim_create_augroup('StartTreesitter', { clear = true }),
-  callback = function(event) pcall(vim.treesitter.start, event.buf) end
+  callback = function(ev) pcall(vim.treesitter.start, ev.buf) end
 })
 
 pcall(require, 'local')

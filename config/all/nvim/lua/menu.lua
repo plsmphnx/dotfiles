@@ -5,10 +5,10 @@ local function picker(cmd)
   return '<C-\\><C-N><Cmd>lua Snacks.picker.' .. cmd .. '()<CR>'
 end
 
-M.default = function(event)
+M.default = function(ev)
   local entries = {}
 
-  if vim.lsp.get_clients { bufnr = event.buf }[1] then
+  if vim.lsp.get_clients { bufnr = ev.buf }[1] then
     vim.list_extend(entries, {
       { 'a', '\u{ec40} \u{2502}Actions',     vimcmd 'lsp.buf.code_action' },
       { 'a', '\u{ec5e} \u{2502}Definitions', picker 'lsp_definitions' },
@@ -43,9 +43,9 @@ vim.api.nvim_del_augroup_by_name 'nvim.popupmenu'
 
 vim.api.nvim_create_autocmd('MenuPopup', {
   group = vim.api.nvim_create_augroup('MenuPopup', { clear = true }),
-  callback = function(event)
+  callback = function(ev)
     vim.cmd.aunmenu 'PopUp'
-    for _, e in ipairs((vim.b[event.buf].menu or M.default)(event) or {}) do
+    for _, e in ipairs((vim.b[ev.buf].menu or M.default)(ev) or {}) do
       vim.cmd {
         cmd = e[1] .. (e[4] and '' or 'nore') .. 'menu',
         args = { 'PopUp.' .. e[2]:gsub(' ', [[\ ]]), e[3] },

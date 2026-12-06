@@ -24,7 +24,7 @@ util.keys {
     End = cmds.smart_end,
   },
   [{ 'i' }] = {
-    s_tab = function() MiniMove.move_line 'left' end,
+    s_tab = '<C-D>',
   },
   [{ 'v' }] = {
     tab = function() MiniMove.move_line 'right' end,
@@ -85,12 +85,12 @@ for l, r in pairs {
 end
 
 vim.keymap.set('', '<S-CR>', function()
-  MiniJump2d.start({
+  MiniJump2d.start {
     hooks = {
       before_start = function() vim.cmd '%foldclose' end,
       after_jump = function() vim.cmd '%foldopen' end,
     }
-  })
+  }
 end, { silent = true })
 
 --------------------------------------------------------------------------------
@@ -98,8 +98,7 @@ end, { silent = true })
 local timer = vim.uv.new_timer()
 local function replay(key)
   if timer:is_active() then timer:stop() end
-  key = vim.api.nvim_replace_termcodes(key, true, true, true)
-  vim.api.nvim_feedkeys(key, 'n', false)
+  vim.api.nvim_feedkeys(vim.keycode(key), 'n', false)
 end
 
 vim.keymap.set({ '', 'i' }, '<LeftMouse>', function()

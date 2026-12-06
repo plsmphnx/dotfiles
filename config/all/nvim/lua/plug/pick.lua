@@ -209,8 +209,8 @@ vim.api.nvim_create_autocmd({
   'BufModifiedSet',
 }, {
   group = group,
-  callback = function(event)
-    if vim.bo[event.buf].buflisted then refresh_pickers 'buffers' end
+  callback = function(ev)
+    if vim.bo[ev.buf].buflisted then refresh_pickers 'buffers' end
   end
 })
 

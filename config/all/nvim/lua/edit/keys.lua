@@ -42,7 +42,7 @@ for mode, cmd in pairs {
   i = {
     function(k) return '<Cmd>normal! ' .. k .. '<CR>' end,
     function(k)
-      local move = vim.fn.col '.' == 1 and '' or 'l'
+      local move = vim.api.nvim_win_get_cursor(0)[2] == 0 and '' or 'l'
       return '<Esc>' .. move .. 'v<Cmd>silent! normal! ' .. k .. '<CR><C-G>'
     end,
   },
@@ -60,13 +60,15 @@ for mode, cmd in pairs {
   },
 } do
   for key, map in pairs {
-    Down = { 'gj', '<C-N>', '$l', function() return vim.fn.line '$' end },
-    Up = { 'gk', '<C-P>', '0', function() return 1 end },
+    Down = { 'gj', '<C-N>', '$l', vim.api.nvim_buf_line_count },
+    Up = { 'gk', '<C-P>', '0', function(_) return 1 end },
   } do
     for idx, mod in ipairs { '', 'S-' } do
       vim.keymap.set(mode, '<' .. mod .. key .. '>', function()
         if vim.fn.pumvisible() == 1 then return map[2] end
-        if vim.fn.line '.' == map[4]() then return cmd[idx](map[3]) end
+        if vim.api.nvim_win_get_cursor(0)[1] == map[4](0) then
+          return cmd[idx](map[3])
+        end
         return cmd[idx](map[1])
       end, { silent = true, expr = true })
     end

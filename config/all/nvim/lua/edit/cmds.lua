@@ -4,7 +4,7 @@ local util = require 'edit.util'
 
 local function save(buf)
   if buf and buf ~= vim.api.nvim_get_current_buf() then
-    vim.cmd.bufdo { 'update', mods = { noautocmd = true }, range = { buf } }
+    vim.api.nvim_buf_call(buf, vim.cmd.update)
   else
     vim.cmd.update()
   end
@@ -62,22 +62,22 @@ M.quit = function()
 end
 
 M.smart_home = function()
-  local col = vim.fn.col '.'
+  local col = vim.api.nvim_win_get_cursor(0)[2]
   for _, cmd in ipairs { 'g^', 'g0', '^', '0' } do
     vim.cmd.normal { cmd, bang = true }
-    local new = vim.fn.col '.'
+    local new = vim.api.nvim_win_get_cursor(0)[2]
     if new < col then return end
     col = new
   end
 end
 
 M.smart_end = function()
-  local col = vim.fn.col '.'
+  local col = vim.api.nvim_win_get_cursor(0)[2]
   for _, cmd in ipairs(
     vim.fn.mode() == 'i' and { 'g_l', 'g$', '$', 'l' } or { 'g_', 'g$', '$' }
   ) do
     vim.cmd.normal { cmd, bang = true }
-    local new = vim.fn.col '.'
+    local new = vim.api.nvim_win_get_cursor(0)[2]
     if new > col then return end
     col = new
   end
