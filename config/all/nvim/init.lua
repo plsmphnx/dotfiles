@@ -5,6 +5,7 @@ if vim.fn.isdirectory(arg) == 1 then
 end
 
 vim.g.clipboard = 'osc52'
+vim.g.mapleader = ' '
 
 require 'vim._core.ui2'.enable { msg = { targets = 'msg' } }
 

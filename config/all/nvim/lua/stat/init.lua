@@ -1,27 +1,28 @@
 local M = {}
 
-local function _s(e, k, g, b)
-  local v = e.value or e
+local function _a(a, g, c)
+  a, c = vim.split(a, '\n'), vim.schedule_wrap(c)
+  vim.api.nvim_create_autocmd(a[1], { group = g, pattern = a[2], callback = c })
+end
+
+local function _s(e, t, n, f)
+  local k, v = '__stat_' .. t .. n, e.value or e
   local s = v
   if type(v) == 'function' then
     local i = debug.getinfo(v, 'u')
     local l = i.nparams > 0 or i.isvararg
-
-    if l then b[k] = v else vim.g[k] = v() or '' end
     s = '%{%' .. (l and 'b' or 'g') .. ':' .. k .. '%}'
 
     for a, p in pairs(type(e.event) == 'table' and e.event or { e.event }) do
-      vim.api.nvim_create_autocmd(type(a) == 'number' and p or a, {
-        group = g,
-        pattern = type(a) ~= 'number' and p or nil,
-        callback = vim.schedule_wrap(l and function(ev)
-          vim.b[ev.buf][k] = v(ev.buf) or ''
-          vim.api.nvim__redraw { statusline = true, buf = ev.buf }
-        end or function()
-          vim.g[k] = v() or ''
-          vim.api.nvim__redraw { statusline = true }
-        end)
-      })
+      local c = l and t or 'g'
+      for _, q in ipairs(type(a) == 'number' and { p }
+        or vim.tbl_map(function(q) return a .. '\n' .. q end,
+          type(p) == 'table' and p or { p })
+      ) do
+        f[q] = f[q] or {}
+        f[q][c] = f[q][c] or {}
+        f[q][c][k] = v
+      end
     end
   end
 
@@ -35,9 +36,9 @@ end
 M.setup = function(c, n)
   local g = vim.api.nvim_create_augroup('StatLine', { clear = true })
 
-  local sc, sn, b = '', '', {}
-  for i, e in ipairs(c) do sc = sc .. _s(e, '__stat_c' .. i, g, b) end
-  for i, e in ipairs(n) do sn = sn .. _s(e, '__stat_n' .. i, g, b) end
+  local sc, sn, f = '', '', {}
+  for i, e in ipairs(c) do sc = sc .. _s(e, 'c', i, f) end
+  for i, e in ipairs(n) do sn = sn .. _s(e, 'n', i, f) end
 
   vim.api.nvim_create_autocmd({ 'BufEnter', 'WinEnter' }, {
     group = g,
@@ -49,17 +50,45 @@ M.setup = function(c, n)
         M.win = vim.api.nvim_get_current_win()
         vim.wo.statusline = sc
       end
-    end)
+    end),
   })
 
   vim.api.nvim_create_autocmd('BufWinEnter', {
     group = g,
     callback = function(ev)
-      if vim.bo.buflisted then
-        for k, v in pairs(b) do vim.b[k] = vim.b[k] or v(ev.buf) or '' end
+      for _, e in pairs(f) do
+        if e.n then
+          for k, v in pairs(e.n) do vim.b[k] = vim.b[k] or v(ev.buf) or '' end
+        end
+        if e.c and vim.bo.buflisted then
+          for k, v in pairs(e.c) do vim.b[k] = vim.b[k] or v(ev.buf) or '' end
+        end
       end
-    end
+    end,
   })
+
+  for a, e in pairs(f) do
+    if e.g then
+      for k, v in pairs(e.g) do vim.g[k] = v() or '' end
+      _a(a, g, function()
+        for k, v in pairs(e.g) do vim.g[k] = v() or '' end
+        vim.api.nvim__redraw { statusline = true }
+      end)
+    end
+    if e.c or e.n then
+      _a(a, g, function(ev)
+        if vim.api.nvim_buf_is_valid(ev.buf) then
+          if e.n then
+            for k, v in pairs(e.n) do vim.b[ev.buf][k] = v(ev.buf) or '' end
+          end
+          if e.c and vim.bo[ev.buf].buflisted then
+            for k, v in pairs(e.c) do vim.b[ev.buf][k] = v(ev.buf) or '' end
+          end
+          vim.api.nvim__redraw { statusline = true, buf = ev.buf }
+        end
+      end)
+    end
+  end
 
   vim.go.statusline = sn
 end
