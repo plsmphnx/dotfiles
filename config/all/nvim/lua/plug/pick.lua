@@ -218,3 +218,11 @@ vim.api.nvim_create_autocmd('DiagnosticChanged', {
   group = group,
   callback = function() refresh_pickers 'diagnostics_buffer' end
 })
+
+vim.api.nvim_create_autocmd('VimEnter', {
+  group = group,
+  callback = function()
+    require 'snacks.picker.util.history'
+    vim.api.nvim_clear_autocmds { group = 'snacks_history' }
+  end
+})

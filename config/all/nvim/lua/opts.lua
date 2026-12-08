@@ -23,6 +23,7 @@ require 'edit.util'.opts {
 
   modeline = false,
   swapfile = false,
+  undofile = false,
 
   background = 'dark',
   pumborder = 'rounded',
