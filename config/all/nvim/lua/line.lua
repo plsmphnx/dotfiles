@@ -2,8 +2,14 @@ local mini = require 'mini.statusline'
 
 local filename = ' %t%m%r '
 local location = ' %3l:%-2c '
-local function close_win(_, _, b)
-  if b == 'r' then vim.api.nvim_win_close(vim.fn.getmousepos().winid, false) end
+local function win_mouse(_, _, b)
+  vim.api.nvim_win_call(vim.fn.getmousepos().winid, function()
+    if b == 'l' then
+      Snacks.picker.buffers { enter = false }
+    elseif b == 'r' then
+      vim.api.nvim_win_close(0, false)
+    end
+  end)
 end
 
 require 'stat'.setup({
@@ -37,7 +43,7 @@ require 'stat'.setup({
   },
   {
     value = '%#Normal#' .. filename,
-    mouse = close_win,
+    mouse = win_mouse,
   },
   '%= ',
   {
@@ -96,7 +102,7 @@ require 'stat'.setup({
   },
   {
     value = filename,
-    mouse = close_win,
+    mouse = win_mouse,
   },
   '%= ',
   location,

@@ -54,8 +54,6 @@ for plug, config in pairs {
   trailspace = {},
 } do require('mini.' .. plug).setup(config) end
 
-MiniIcons.mock_nvim_web_devicons()
-
 MiniColors.get_colorscheme():add_transparency {
   float = true,
   statuscolumn = true,

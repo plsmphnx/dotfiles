@@ -98,8 +98,17 @@ require 'snacks'.setup {
       sidebar = { layout = { width = 1 / 5 } },
     },
     sources = {
-      buffers = persist {
-        layout = { hidden = { 'input' } },
+      buffers = {
+        layout = function()
+          local win = vim.api.nvim_win_get_height(0)
+          local self = math.floor(win / 4)
+          return {
+            preset = 'ivy',
+            hidden = { 'input' },
+            preview = false,
+            layout = { relative = 'win', row = win - self - 1, height = self },
+          }
+        end,
         sort_lastused = false,
         matcher = { sort_empty = true },
         sort = { fields = { 'file:asc' } },
@@ -192,7 +201,7 @@ _G.snacks_picker_close = function()
   end
 end
 
-local group = vim.api.nvim_create_augroup('SnacksPickerRefresh', { clear = true })
+local group = vim.api.nvim_create_augroup('SnacksRefresh', { clear = true })
 local function refresh_pickers(source)
   for _, picker in ipairs(Snacks.picker.get { source = source }) do
     vim.schedule(function()
@@ -200,19 +209,6 @@ local function refresh_pickers(source)
     end)
   end
 end
-
-vim.api.nvim_create_autocmd({
-  'BufAdd',
-  'BufEnter',
-  'BufDelete',
-  'BufWipeout',
-  'BufModifiedSet',
-}, {
-  group = group,
-  callback = function(ev)
-    if vim.bo[ev.buf].buflisted then refresh_pickers 'buffers' end
-  end
-})
 
 vim.api.nvim_create_autocmd('DiagnosticChanged', {
   group = group,
