@@ -6,36 +6,25 @@ util.keys {
     esc = '<C-O>',
     s_esc = '<Esc>',
     c_v = '<C-R>+',
+    c_a = '<Esc>gg0VG$<C-G>',
     c_z = '<Cmd>undo<CR>',
     c_y = '<Cmd>redo<CR>',
     ['2-LeftMouse'] = '<C-O>viw<C-G>',
     ['2-LeftRelease'] = '<Nop>',
   },
-  v = {
-    c_x = '"+x',
-    c_c = cmds.copy,
-    c_v = '"+P',
-  },
-  n = {
-    esc = 'i',
-    c_v = '"+gP',
-    c_z = 'u',
-    c_y = '<C-R>',
-  },
   s = {
     esc = '<C-O>',
     s_esc = '<C-G>',
+    c_x = '<C-O>"+x',
+    c_c = cmds.copy,
+    c_v = '<C-O>"+P',
+    c_a = '<Esc>gg0VG$<C-G>',
     c_z = '<Esc>ui',
     c_y = '<Esc><C-R>i',
   },
-  x = {
-    esc = '<C-G>',
-    c_z = '<Esc>u',
-    c_y = '<Esc><C-R>',
-  },
-  c = {
-    c_v = '<C-R>+',
-  },
+  n = { esc = 'i' },
+  x = { esc = '<C-G>' },
+  c = { c_v = '<C-R>+' },
 }
 
 for mode, cmd in pairs {

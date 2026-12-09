@@ -26,9 +26,9 @@ util.keys {
   [{ 'i' }] = {
     s_tab = '<C-D>',
   },
-  [{ 'v' }] = {
-    tab = function() MiniMove.move_line 'right' end,
-    s_tab = function() MiniMove.move_line 'left' end,
+  [{ 's' }] = {
+    tab = '<C-G>>gv<C-G>',
+    s_tab = '<C-G><gv<C-G>',
   },
 }
 

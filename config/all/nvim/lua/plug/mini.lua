@@ -47,7 +47,6 @@ for plug, config in pairs {
     view = { n_steps_ahead = 8 },
     silent = true,
   },
-  move = {},
   pairs = {},
   splitjoin = {},
   surround = { silent = true },

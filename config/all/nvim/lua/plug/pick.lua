@@ -77,6 +77,11 @@ require 'snacks'.setup {
         a_c_q = { '<C-Q>', 'quit', mode = { 'i', 'n', 'v' } },
       },
       actions = { quit = require 'edit.cmds'.quit },
+      on_win = function(win)
+        win:on('WinLeave', function()
+          if win:valid() then win:execute 'cancel' end
+        end)
+      end,
     },
   },
   lazygit = {
@@ -178,7 +183,6 @@ require 'snacks'.setup {
   },
   quickfile = { enabled = true },
   scope = { enabled = true },
-  scroll = { enabled = true },
   statuscolumn = {
     enabled = true,
     folds = { open = true, git_hl = true },

@@ -28,12 +28,13 @@ M.default = function(ev)
   vim.list_extend(entries, {
     { 'v', '\u{f0c4} \u{2502}Cut',         '"+x' },
     { 'v', '\u{f0c5} \u{2502}Copy',        '"+y' },
-    { 'a', '\u{f0ea} \u{2502}Paste',       '"+gP' },
     { 'v', '\u{f0ea} \u{2502}Paste',       '"+P' },
-    { 'v', '\u{ee23} \u{2502}Delete',      '"_x' },
-    { 'n', '\u{f0489} \u{2502}Select All', 'ggVG' },
-    { 'v', '\u{f0489} \u{2502}Select All', 'gg0oG$' },
-    { 'i', '\u{f0489} \u{2502}Select All', '<C-Home><C-O>VG' },
+    { 'n', '\u{f0ea} \u{2502}Paste',       '"+gP' },
+    { 'i', '\u{f0ea} \u{2502}Paste',       '<C-R>+' },
+    { 'v', '\u{ee23} \u{2502}Delete',      '"_d' },
+    { 'v', '\u{f0489} \u{2502}Select All', 'gg0oG$<C-G>' },
+    { 'n', '\u{f0489} \u{2502}Select All', 'gg0VG$<C-G>' },
+    { 'i', '\u{f0489} \u{2502}Select All', '<Esc>gg0VG$<C-G>' },
   })
 
   return entries
