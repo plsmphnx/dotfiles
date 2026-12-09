@@ -34,7 +34,7 @@ end
 
 M.confirm = function(buf, next, ...)
   local args = { ... }
-  local name = vim.api.nvim_buf_get_name(buf or 0)
+  local name = vim.fn.fnamemodify(vim.api.nvim_buf_get_name(buf or 0), ':.')
   if name == '' then name = vim.fn.gettext 'Untitled' end
   local opts = vim.split(vim.fn.gettext '&Yes\n&No':gsub('&', ''), '\n')
   vim.ui.select(opts, {

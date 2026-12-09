@@ -124,6 +124,13 @@ require 'snacks'.setup {
           },
           on_buf = function(win) vim.b[win.buf].menu = function() end end
         } },
+        on_show = function(self)
+          local buf = vim.api.nvim_win_get_buf(self.main)
+          for _, item in ipairs(self:items()) do
+            if item.buf == buf then return end
+            self.list:move(1)
+          end
+        end,
       },
       diagnostics_buffer = autojump { layout = { hidden = { 'input' } } },
       explorer = single_click {
@@ -167,7 +174,10 @@ require 'snacks'.setup {
       lsp_definitions = autojump { layout = { hidden = { 'input' } } },
       lsp_references = autojump { layout = { hidden = { 'input' } } },
       pickers = single_click { layout = 'vscode' },
-      select = single_click {},
+      select = single_click { layout = {
+        hidden = { 'input' },
+        preview = false,
+      } },
       spelling = single_click { layout = { layout = { relative = 'win' } } },
     },
     win = vim.tbl_map(function()
@@ -192,7 +202,7 @@ require 'snacks'.setup {
       fillchars = 'eob: ,lastline:\u{2026},stl:\u{2500},stlnc:\u{2500}',
     } },
     split = { wo = {
-      statusline = '%@v:lua.snacks_picker_close@%= \u{f0156}  %T',
+      statusline = '%@v:lua.snacks_picker_close@%=%T',
     } }
   },
   words = { enabled = true },

@@ -21,13 +21,17 @@ require 'stat'.setup({
     end,
   },
   {
+    value = '%#Normal#' .. filename,
+    mouse = win_mouse,
+  },
+  {
     event = { User = 'MiniDiffUpdated' },
     value = function(buf)
       local summary = vim.b[buf].minidiff_summary
       return summary and table.concat(vim.tbl_map(function(def)
         local key = def[1]:lower()
         return summary[key] and summary[key] > 0 and (
-          '%#MiniDiffSign' .. def[1] .. '# ' .. def[2] .. summary[key]
+          '%#MiniDiffSign' .. def[1] .. '#' .. def[2] .. summary[key] .. ' '
         ) or ''
       end, { { 'Add', '+' }, { 'Change', '~' }, { 'Delete', '-' } }))
     end,
@@ -37,13 +41,9 @@ require 'stat'.setup({
     event = 'DiagnosticChanged',
     value = function(buf)
       local status = vim.diagnostic.status(buf):gsub(':', ' ')
-      return status ~= '' and (' ' .. status)
+      return status ~= '' and (status .. ' ')
     end,
     mouse = function() Snacks.picker.diagnostics_buffer { enter = false } end,
-  },
-  {
-    value = '%#Normal#' .. filename,
-    mouse = win_mouse,
   },
   '%= ',
   {
