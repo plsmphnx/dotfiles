@@ -32,9 +32,9 @@ M.default = function(ev)
     { 'n', '\u{f0ea} \u{2502}Paste',       '"+gP' },
     { 'i', '\u{f0ea} \u{2502}Paste',       '<C-R>+' },
     { 'v', '\u{ee23} \u{2502}Delete',      '"_d' },
-    { 'v', '\u{f0489} \u{2502}Select All', 'gg0oG$<C-G>' },
-    { 'n', '\u{f0489} \u{2502}Select All', 'gg0VG$<C-G>' },
-    { 'i', '\u{f0489} \u{2502}Select All', '<Esc>gg0VG$<C-G>' },
+    { 'v', '\u{f0489} \u{2502}Select All', 'gg0oG$' },
+    { 'n', '\u{f0489} \u{2502}Select All', 'gg0VG$' },
+    { 'i', '\u{f0489} \u{2502}Select All', '<Esc>gg0VG$' },
   })
 
   return entries

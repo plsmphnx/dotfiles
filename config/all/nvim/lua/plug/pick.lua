@@ -189,7 +189,6 @@ require 'snacks'.setup {
       }
     end, { input = true, list = true, preview = true }),
     actions = { quit = require 'edit.cmds'.quit },
-    on_close = require 'edit'.insert
   },
   quickfile = { enabled = true },
   scope = { enabled = true },

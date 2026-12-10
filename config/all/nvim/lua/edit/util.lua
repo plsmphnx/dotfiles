@@ -14,21 +14,14 @@ M.opts = function(map)
 end
 
 M.eol = { unix = '\n', dos = '\r\n', mac = '\r' }
-M.visual = {
-  v = 'v',
-  V = 'V',
-  ['\22'] = '\22',
-  s = 'v',
-  S = 'V',
-  ['\19'] = '\22',
-}
+M.vis = { v = 'v', V = 'V', ['\22'] = '\22', s = 'v', S = 'V', ['\19'] = '\22' }
 
 M.sel = function()
-  local mode = M.visual[vim.fn.mode()]
-  return mode and table.concat(vim.fn.getregion(
+  local type = M.vis[vim.fn.mode()]
+  return type and table.concat(vim.fn.getregion(
     vim.fn.getpos 'v',
     vim.fn.getpos '.',
-    { type = mode }
+    { type = type }
   ), M.eol[vim.bo.fileformat])
 end
 
