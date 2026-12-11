@@ -35,15 +35,6 @@ util.keys {
   }
 }
 
---------------------------------------------------------------------------------
-
-vim.keymap.set('i', '<Tab>', function()
-  return vim.fn.pumvisible() == 1 and (
-    vim.fn.complete_info { 'selected' }.selected == -1
-    and '<C-N><C-Y>' or '<C-Y>'
-  ) or '<Tab>'
-end, { expr = true })
-
 for _, c in ipairs { ',', '.', ';', ':', '!', '?', '=', '<CR>' } do
   vim.keymap.set('i', c, c .. '<C-G>u', { silent = true, nowait = true })
 end
@@ -72,6 +63,8 @@ vim.keymap.set('n', 'grx',
   { silent = true, desc = 'codelens' })
 
 --------------------------------------------------------------------------------
+
+MiniKeymap.map_multistep('i', '<Tab>', { 'pmenu_accept' })
 
 vim.keymap.set('s', '/', '<Esc>gc', { remap = true, silent = true })
 

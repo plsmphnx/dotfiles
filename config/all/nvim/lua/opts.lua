@@ -43,5 +43,5 @@ require 'edit.util'.opts {
   spell = not vim.g.present,
   spelllang = { 'en_us' },
 
-  completeopt = 'fuzzy,menuone,noselect,nosort',
+  completeopt = 'menuone,noinsert',
 }
