@@ -1,30 +1,19 @@
 local icon = require 'icon'
 
-local function single_click(opts)
-  return vim.tbl_deep_extend('force', {
-    win = { list = { keys = { ['<LeftRelease>'] = 'confirm' } } },
-  }, opts or {})
-end
-
 local function list_focused(self)
   return not self.closed and self.list.win.win == vim.api.nvim_get_current_win()
 end
 
-local function persist(opts)
+local function single_click(...)
   return vim.tbl_deep_extend('force', {
-    layout = { preset = 'bottom', preview = false },
-    auto_close = false,
-    jump = { close = false },
-    on_show = function(self)
-      self.list.win:on('WinEnter', function()
-        if not self.closed then self._main:update() end
-      end)
-    end,
-  }, opts or {})
+    win = { list = { keys = { ['<LeftRelease>'] = 'confirm' } } },
+  }, ...)
 end
 
-local function autojump(opts)
+local function persist(...)
   return vim.tbl_deep_extend('force', {
+    auto_close = false,
+    jump = { close = false },
     on_change = function(self, item)
       if item and list_focused(self) then
         vim.schedule(function()
@@ -38,8 +27,49 @@ local function autojump(opts)
       list = { keys = { ['<LeftRelease>'] = { { 'jump', 'focus_list' } } } },
     },
     actions = { confirm = { 'jump', 'close' } },
-  }, persist(opts))
+  }, ...)
 end
+
+local function persist_global(...)
+  return persist({
+    layout = { preset = 'bottom', preview = false },
+    on_show = function(self)
+      self.list.win:on('WinEnter', function()
+        if not self.closed then self._main:update() end
+      end)
+    end,
+  }, ...)
+end
+
+local function win_local(opts)
+  return vim.tbl_deep_extend('force', opts or {}, {
+    layout = function()
+      return vim.tbl_deep_extend('force', {
+        preset = 'ivy',
+        preview = false,
+        layout = {
+          relative = 'win',
+          win = vim.api.nvim_get_current_win(),
+          height = function(self)
+            return math.floor(self:parent_size().height / 4)
+          end,
+          row = function(self)
+            local parent = self:parent_size().height
+            return parent - math.floor(parent / 4) - 1
+          end,
+        },
+      }, opts.layout or {})
+    end,
+    on_show = function(self)
+      self.layout.root:on('WinResized', function() self.layout:update() end, {
+        pattern = tostring(self.main),
+      })
+      if opts.on_show then opts.on_show(self) end
+    end,
+  })
+end
+
+local function persist_local(opts) return persist(win_local(opts)) end
 
 local explorer_menu = {}
 for mode, prefix in pairs { [''] = '', i = '<Esc>' } do
@@ -103,17 +133,8 @@ require 'snacks'.setup {
       sidebar = { layout = { width = 1 / 5 } },
     },
     sources = {
-      buffers = {
-        layout = function()
-          local win = vim.api.nvim_win_get_height(0)
-          local self = math.floor(win / 4)
-          return {
-            preset = 'ivy',
-            hidden = { 'input' },
-            preview = false,
-            layout = { relative = 'win', row = win - self - 1, height = self },
-          }
-        end,
+      buffers = win_local {
+        layout = { hidden = { 'input' } },
         sort_lastused = false,
         matcher = { sort_empty = true },
         sort = { fields = { 'file:asc' } },
@@ -132,7 +153,7 @@ require 'snacks'.setup {
           end
         end,
       },
-      diagnostics_buffer = autojump { layout = { hidden = { 'input' } } },
+      diagnostics_buffer = persist_local { layout = { hidden = { 'input' } } },
       explorer = single_click {
         layout = { hidden = { 'input' } },
         win = { list = {
@@ -162,17 +183,17 @@ require 'snacks'.setup {
           if item then vim.bo.filetype = item.text end
         end,
       },
-      grep = autojump {
+      grep = persist_global {
         follow = true,
         matcher = { fuzzy = false },
         args = { '--sort=path' },
       },
-      lines = autojump {
+      lines = persist_local {
         matcher = { fuzzy = false },
         sort = { fields = { 'idx' } },
       },
-      lsp_definitions = autojump { layout = { hidden = { 'input' } } },
-      lsp_references = autojump { layout = { hidden = { 'input' } } },
+      lsp_definitions = persist_global { layout = { hidden = { 'input' } } },
+      lsp_references = persist_global { layout = { hidden = { 'input' } } },
       pickers = single_click { layout = 'vscode' },
       select = single_click { layout = {
         hidden = { 'input' },
