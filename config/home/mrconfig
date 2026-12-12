@@ -37,10 +37,14 @@ checkout = git clone 'https://github.com/Facebook/zstd'
 
 [clone/editor/mini]
 checkout = git clone 'https://github.com/nvim-mini/mini.nvim' mini
+[clone/editor/lspconfig]
+checkout = git clone 'https://github.com/neovim/nvim-lspconfig' lspconfig
 [clone/editor/neovim]
 checkout = git clone 'https://github.com/neovim/neovim'
 [clone/editor/snacks]
 checkout = git clone 'https://github.com/folke/snacks.nvim' snacks
+[clone/editor/treesitter]
+checkout = git clone 'https://github.com/nvim-treesitter/nvim-treesitter' treesitter
 
 [clone/engine/cairo]
 checkout = git clone 'https://gitlab.freedesktop.org/cairo/cairo.git'
