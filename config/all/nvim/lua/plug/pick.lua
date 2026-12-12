@@ -1,30 +1,30 @@
-local icon = require 'icon'
+local M = {}
 
-local function single_click(opts)
-  return vim.tbl_deep_extend('force', {
-    win = { list = { keys = { ['<LeftRelease>'] = 'confirm' } } },
-  }, opts or {})
-end
+local icon = require 'icon'
 
 local function list_focused(self)
   return not self.closed and self.list.win.win == vim.api.nvim_get_current_win()
 end
 
-local function persist(opts)
-  return vim.tbl_deep_extend('force', {
-    layout = { preset = 'bottom', preview = false },
-    auto_close = false,
-    jump = { close = false },
-    on_show = function(self)
-      self.list.win:on('WinEnter', function()
-        if not self.closed then self._main:update() end
-      end)
-    end,
-  }, opts or {})
+local function list_mouse(action)
+  return function(self)
+    if vim.fn.getmousepos().winid == self.list.win.win then
+      self:action(action)
+    end
+  end
 end
 
-local function autojump(opts)
+local function single_click(...)
   return vim.tbl_deep_extend('force', {
+    win = { list = { keys = { ['<LeftRelease>'] = 'mouse_confirm' } } },
+    actions = { mouse_confirm = list_mouse 'confirm' },
+  }, ...)
+end
+
+local function persist(...)
+  return vim.tbl_deep_extend('force', {
+    auto_close = false,
+    jump = { close = false },
     on_change = function(self, item)
       if item and list_focused(self) then
         vim.schedule(function()
@@ -34,12 +34,51 @@ local function autojump(opts)
         end)
       end
     end,
-    win = {
-      list = { keys = { ['<LeftRelease>'] = { { 'jump', 'focus_list' } } } },
+    win = { list = { keys = { ['<LeftRelease>'] = 'mouse_jump' } } },
+    actions = {
+      confirm = { 'jump', 'close' },
+      mouse_jump = list_mouse { 'jump', 'focus_list' },
     },
-    actions = { confirm = { 'jump', 'close' } },
-  }, persist(opts))
+  }, ...)
 end
+
+local function persist_global(...)
+  return persist({
+    layout = { preset = 'bottom', preview = false },
+    on_show = function(self)
+      self.list.win:on('WinEnter', function()
+        if not self.closed then self._main:update() end
+      end)
+    end,
+  }, ...)
+end
+
+local function win_local(opts)
+  return vim.tbl_deep_extend('force', {
+    layout = {
+      preset = 'ivy',
+      preview = false,
+      layout = { relative = 'win', row = -2 ^ -1024 },
+    },
+  }, opts or {}, {
+    on_show = function(self)
+      self.layout.root:on('WinResized', function()
+        if vim.list_contains(vim.v.event.windows, self.main) then
+          self.layout:update()
+        end
+      end)
+      self.layout.root:on('BufWinEnter', function(_, ev)
+        if vim.list_contains(vim.fn.win_findbuf(ev.buf), self.main) then
+          self.opts.buf = ev.buf
+          self:find { refresh = true }
+        end
+      end)
+      if opts.on_show then opts.on_show(self) end
+    end,
+  })
+end
+
+local function persist_local(opts) return persist(win_local(opts)) end
 
 local explorer_menu = {}
 for mode, prefix in pairs { [''] = '', i = '<Esc>' } do
@@ -103,27 +142,22 @@ require 'snacks'.setup {
       sidebar = { layout = { width = 1 / 5 } },
     },
     sources = {
-      buffers = {
-        layout = function()
-          local win = vim.api.nvim_win_get_height(0)
-          local self = math.floor(win / 4)
-          return {
-            preset = 'ivy',
-            hidden = { 'input' },
-            preview = false,
-            layout = { relative = 'win', row = win - self - 1, height = self },
-          }
-        end,
+      buffers = win_local {
+        layout = { hidden = { 'input' } },
         sort_lastused = false,
         matcher = { sort_empty = true },
         sort = { fields = { 'file:asc' } },
         win = { list = {
           keys = {
-            ['<LeftRelease>'] = 'confirm',
-            ['<RightRelease>'] = 'bufdelete',
+            ['<LeftRelease>'] = 'mouse_confirm',
+            ['<RightRelease>'] = 'mouse_delete',
           },
           on_buf = function(win) vim.b[win.buf].menu = function() end end
         } },
+        actions = {
+          mouse_confirm = list_mouse 'confirm',
+          mouse_delete = list_mouse 'bufdelete',
+        },
         on_show = function(self)
           local buf = vim.api.nvim_win_get_buf(self.main)
           for _, item in ipairs(self:items()) do
@@ -132,7 +166,7 @@ require 'snacks'.setup {
           end
         end,
       },
-      diagnostics_buffer = autojump { layout = { hidden = { 'input' } } },
+      diagnostics_buffer = persist_local { layout = { hidden = { 'input' } } },
       explorer = single_click {
         layout = { hidden = { 'input' } },
         win = { list = {
@@ -162,17 +196,17 @@ require 'snacks'.setup {
           if item then vim.bo.filetype = item.text end
         end,
       },
-      grep = autojump {
+      grep = persist_global {
         follow = true,
         matcher = { fuzzy = false },
         args = { '--sort=path' },
       },
-      lines = autojump {
+      lines = persist_local {
         matcher = { fuzzy = false },
         sort = { fields = { 'idx' } },
       },
-      lsp_definitions = autojump { layout = { hidden = { 'input' } } },
-      lsp_references = autojump { layout = { hidden = { 'input' } } },
+      lsp_definitions = persist_global { layout = { hidden = { 'input' } } },
+      lsp_references = persist_global { layout = { hidden = { 'input' } } },
       pickers = single_click { layout = 'vscode' },
       select = single_click { layout = {
         hidden = { 'input' },
@@ -235,3 +269,16 @@ vim.api.nvim_create_autocmd('VimEnter', {
     vim.api.nvim_clear_autocmds { group = 'snacks_history' }
   end
 })
+
+M.win = function(opts)
+  local win = vim.api.nvim_get_current_win()
+  for _, pick in ipairs(Snacks.picker.get { source = opts.source }) do
+    if pick.main == win then
+      pick:close()
+      return
+    end
+  end
+  return require 'snacks.picker.core.picker'.new(opts)
+end
+
+return M

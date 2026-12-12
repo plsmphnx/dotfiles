@@ -2,7 +2,7 @@ local M = {}
 
 local function vimcmd(cmd) return '<Cmd>lua vim.' .. cmd .. '()<CR>' end
 local function picker(cmd)
-  return '<C-\\><C-N><Cmd>lua Snacks.picker.' .. cmd .. '()<CR>'
+  return '<Cmd>lua Snacks.picker.' .. cmd .. '()<CR>'
 end
 
 M.default = function(ev)

@@ -1,11 +1,12 @@
 local mini = require 'mini.statusline'
+local pick = require 'plug.pick'
 
 local filename = ' %t%m%r '
 local location = ' %3l:%-2c '
 local function win_mouse(_, _, b)
   vim.api.nvim_win_call(vim.fn.getmousepos().winid, function()
     if b == 'l' then
-      Snacks.picker.buffers { enter = false }
+      pick.win { source = 'buffers', enter = false }
     elseif b == 'r' then
       vim.api.nvim_win_close(0, false)
     end
@@ -43,7 +44,9 @@ require 'stat'.setup({
       local status = vim.diagnostic.status(buf):gsub(':', ' ')
       return status ~= '' and (status .. ' ')
     end,
-    mouse = function() Snacks.picker.diagnostics_buffer { enter = false } end,
+    mouse = function()
+      pick.win { source = 'diagnostics_buffer', enter = false }
+    end,
   },
   '%= ',
   {

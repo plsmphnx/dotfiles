@@ -1,11 +1,12 @@
 local cmds = require 'edit.cmds'
 local util = require 'edit.util'
+local pick = require 'plug.pick'
 
 util.keys {
   [{ '', 'i' }] = {
     c_s = cmds.save,
     c_s_s = cmds.save_as,
-    c_f = function() Snacks.picker.lines { pattern = util.sel() } end,
+    c_f = function() pick.win { source = 'lines', pattern = util.sel() } end,
     c_s_f = function() Snacks.picker.grep { search = util.sel() } end,
     c_s_i = function() vim.lsp.buf.format() end,
     c_tab = function() Snacks.picker.buffers() end,
@@ -53,7 +54,7 @@ for key, val in pairs {
   t = 'type_definitions',
 } do
   vim.keymap.set('n', 'gr' .. key, Snacks.picker['lsp_' .. val]
-    and '<C-\\><C-N><Cmd>lua Snacks.picker.lsp_' .. val .. '()<CR>'
+    and '<Cmd>lua Snacks.picker.lsp_' .. val .. '()<CR>'
     or '<Cmd>lua vim.lsp.buf.' .. val .. '()<CR>',
     { silent = true, desc = val:gsub('_', ' ') })
 end
