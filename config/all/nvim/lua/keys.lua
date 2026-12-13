@@ -14,6 +14,7 @@ util.keys {
     f1 = function() Snacks.picker.help { pattern = util.sel() } end,
     f2 = function() Snacks.picker.pickers() end,
     a_g = function() Snacks.lazygit.open() end,
+    a_f = function() Snacks.picker.files() end
   },
   [{ '', '!', 't' }] = {
     c_q = cmds.quit,

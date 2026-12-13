@@ -42,6 +42,7 @@ for plug, config in pairs {
     trailspace = { pattern = '%f[%s]%s*$', group = 'MiniTrailspace' },
   } },
   icons = { default = { directory = { hl = 'MiniIconsGrey' } } },
+  indentscope = {},
   jump2d = {
     spotter = require 'mini.jump2d'.builtin_opts.word_start.spotter,
     view = { n_steps_ahead = 8 },
@@ -73,6 +74,8 @@ MiniPairs.closeopen = function(ps, pat)
   local res = pairs_closeopen(ps, pat)
   return res:find('\7u', 1, true) and res or (res .. '\7u')
 end
+
+vim.g.miniindentscope_disable = true
 
 vim.api.nvim_create_autocmd('FileType', {
   pattern = 'snacks_*',
