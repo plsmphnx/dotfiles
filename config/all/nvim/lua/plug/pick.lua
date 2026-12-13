@@ -249,17 +249,19 @@ _G.snacks_picker_close = function()
 end
 
 local group = vim.api.nvim_create_augroup('SnacksRefresh', { clear = true })
-local function refresh_pickers(source)
+local function refresh_pickers(source, buf)
   for _, picker in ipairs(Snacks.picker.get { source = source }) do
-    vim.schedule(function()
-      if not picker.closed then picker:find { refresh = true } end
-    end)
+    if not picker.closed and buf == vim.api.nvim_win_get_buf(picker.main) then
+      picker:find { refresh = true }
+    end
   end
 end
 
 vim.api.nvim_create_autocmd('DiagnosticChanged', {
   group = group,
-  callback = function() refresh_pickers 'diagnostics_buffer' end
+  callback = vim.schedule_wrap(function(ev)
+    refresh_pickers('diagnostics_buffer', ev.buf)
+  end)
 })
 
 vim.api.nvim_create_autocmd('VimEnter', {
@@ -273,12 +275,24 @@ vim.api.nvim_create_autocmd('VimEnter', {
 M.win = function(opts)
   local win = vim.api.nvim_get_current_win()
   for _, pick in ipairs(Snacks.picker.get { source = opts.source }) do
-    if pick.main == win then
-      pick:close()
-      return
-    end
+    if pick.main == win then return pick:close() end
   end
   return require 'snacks.picker.core.picker'.new(opts)
+end
+
+local actions = require 'snacks.picker.actions'
+local jump = actions.jump
+actions.jump = function(...)
+  if vim.fn.mode() == 'i' then
+    local args = { ... }
+    vim.api.nvim_create_autocmd('InsertLeave', {
+      once = true,
+      callback = function() jump(unpack(args)) end
+    })
+    vim.cmd.stopinsert()
+  else
+    jump(...)
+  end
 end
 
 return M

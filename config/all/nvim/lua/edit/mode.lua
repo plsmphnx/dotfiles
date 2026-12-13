@@ -32,7 +32,7 @@ _G.visual_operator = function(mode)
   vim.cmd.normal { cmd, bang = true }
 end
 for _, key in ipairs { 'v', 'V', '\22' } do
-  vim.keymap.set('n', key, function ()
+  vim.keymap.set('n', key, function()
     if #vim.api.nvim_get_mode().mode == 1 then return key end
     vim.o.operatorfunc = 'v:lua.visual_operator'
     return 'g@'

@@ -3,7 +3,13 @@ local pick = require 'plug.pick'
 
 local filename = ' %t%m%r '
 local location = ' %3l:%-2c '
-local function win_mouse(_, _, b)
+local function with_win(cb)
+  return function()
+    vim.api.nvim_set_current_win(vim.fn.getmousepos().winid)
+    cb()
+  end
+end
+local function win_select(_, _, b)
   vim.api.nvim_win_call(vim.fn.getmousepos().winid, function()
     if b == 'l' then
       pick.win { source = 'buffers', enter = false }
@@ -23,7 +29,7 @@ require 'stat'.setup({
   },
   {
     value = '%#Normal#' .. filename,
-    mouse = win_mouse,
+    mouse = win_select,
   },
   {
     event = { User = 'MiniDiffUpdated' },
@@ -36,7 +42,7 @@ require 'stat'.setup({
         ) or ''
       end, { { 'Add', '+' }, { 'Change', '~' }, { 'Delete', '-' } }))
     end,
-    mouse = function() MiniDiff.toggle_overlay() end,
+    mouse = with_win(MiniDiff.toggle_overlay),
   },
   {
     event = 'DiagnosticChanged',
@@ -44,9 +50,9 @@ require 'stat'.setup({
       local status = vim.diagnostic.status(buf):gsub(':', ' ')
       return status ~= '' and (status .. ' ')
     end,
-    mouse = function()
+    mouse = with_win(function()
       pick.win { source = 'diagnostics_buffer', enter = false }
-    end,
+    end),
   },
   '%= ',
   {
@@ -65,7 +71,7 @@ require 'stat'.setup({
       local ico, hl = MiniIcons.get('filetype', vim.bo[buf].filetype)
       return '%#' .. hl .. '#' .. ico .. ' %#Normal#' .. vim.bo.filetype .. ' '
     end,
-    mouse = function() Snacks.picker.filetype() end,
+    mouse = with_win(Snacks.picker.filetype),
   },
   {
     event = { OptionSet = { 'expandtab', 'tabstop' } },
@@ -73,7 +79,7 @@ require 'stat'.setup({
       local tab = vim.bo[buf].expandtab and vim.bo[buf].tabstop or ''
       return '%#MiniIconsGrey#\u{f0312} %#Normal#' .. tab .. ' '
     end,
-    mouse = function()
+    mouse = with_win(function()
       Snacks.input.input({
         prompt = 'Indentation',
         default = tostring(vim.bo.tabstop or ''),
@@ -87,7 +93,7 @@ require 'stat'.setup({
           vim.bo.softtabstop = input
         end
       end)
-    end,
+    end),
   },
   {
     event = 'ModeChanged',
@@ -105,7 +111,7 @@ require 'stat'.setup({
   },
   {
     value = filename,
-    mouse = win_mouse,
+    mouse = win_select,
   },
   '%= ',
   location,
