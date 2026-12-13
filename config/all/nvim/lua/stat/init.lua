@@ -4,16 +4,13 @@ local function _a(g, e, p, c)
   vim.api.nvim_create_autocmd(e, { group = g, pattern = p, callback = c })
 end
 
-local function _b(c, n, b)
-  if c and vim.bo.buflisted then
-    for k, v in pairs(c) do vim.b[b][k] = v(b) or '' end
-  end
-  if n then
-    for k, v in pairs(n) do vim.b[b][k] = v(b) or '' end
-  end
-end
+local function _b(t, b) for k, v in pairs(t) do vim.b[b][k] = v(b) or '' end end
+local function _g(t) for k, v in pairs(t) do vim.g[k] = v() or '' end end
 
-local function _g(g) for k, v in pairs(g) do vim.g[k] = v() or '' end end
+local function _l(c, n, b)
+  if c and vim.bo.buflisted then _b(c, b) end
+  if n then _b(n, b) end
+end
 
 local function _s(e, t, n, f, s)
   local k, v = '__stat_' .. t .. n, e.value or e
@@ -38,7 +35,7 @@ local function _s(e, t, n, f, s)
     _G[k] = vim.schedule_wrap(e.mouse)
     v = '%@v:lua.' .. k .. '@' .. v .. '%T'
   end
-  return v .. '%*'
+  return v .. (e.reset and '%*' or '')
 end
 
 M.setup = function(c, n)
@@ -54,7 +51,7 @@ M.setup = function(c, n)
   end)
   _a(g, 'BufWinEnter', nil, function(ev)
     if not vim.b.__stat then
-      _b(s.c, s.n, ev.buf)
+      _l(s.c, s.n, ev.buf)
       vim.b.__stat = true
     end
   end)
@@ -79,7 +76,7 @@ M.setup = function(c, n)
     if e.c or e.n then
       _a(g, a[1], a[2], vim.schedule_wrap(function(ev)
         if vim.api.nvim_buf_is_valid(ev.buf) then
-          _b(e.c, e.n, ev.buf)
+          _l(e.c, e.n, ev.buf)
           vim.api.nvim__redraw { statusline = true, buf = ev.buf }
         end
       end))

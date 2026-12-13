@@ -3,12 +3,14 @@ local pick = require 'plug.pick'
 
 local filename = ' %t%m%r '
 local location = ' %3l:%-2c '
+
 local function with_win(cb)
   return function()
     vim.api.nvim_set_current_win(vim.fn.getmousepos().winid)
     cb()
   end
 end
+
 local function win_select(_, _, b)
   vim.api.nvim_win_call(vim.fn.getmousepos().winid, function()
     if b == 'l' then
@@ -54,14 +56,13 @@ require 'stat'.setup({
       pick.win { source = 'diagnostics_buffer', enter = false }
     end),
   },
-  '%= ',
+  '%*%= ',
   {
     event = { 'LspAttach', 'LspDetach' },
     value = function(buf)
-      local clients = ''
-      for _, client in ipairs(vim.lsp.get_clients { bufnr = buf }) do
-        clients = clients .. client.name .. ' '
-      end
+      local clients = table.concat(vim.tbl_map(function(client)
+        return client.name .. ' '
+      end, vim.lsp.get_clients { bufnr = buf }))
       return clients ~= '' and ('%#Normal#\u{f013} ' .. clients)
     end,
   },
@@ -113,6 +114,6 @@ require 'stat'.setup({
     value = filename,
     mouse = win_select,
   },
-  '%= ',
+  '%*%= ',
   location,
 })
