@@ -14,6 +14,15 @@ local function list_mouse(action)
   end
 end
 
+local function refresh(self, buf, always)
+  if always or self.input.filter.current_buf ~= buf then
+    self.opts.buf = buf
+    self.input.filter.current_buf = buf
+    self.input.filter.file = vim.api.nvim_buf_get_name(buf)
+    self:find()
+  end
+end
+
 local function single_click(...)
   return vim.tbl_deep_extend('force', {
     win = { list = { keys = { ['<LeftRelease>'] = 'mouse_confirm' } } },
@@ -69,8 +78,7 @@ local function win_local(opts)
       end)
       self.layout.root:on('BufWinEnter', function(_, ev)
         if vim.list_contains(vim.fn.win_findbuf(ev.buf), self.main) then
-          self.opts.buf = ev.buf
-          self:find { refresh = true }
+          refresh(self, ev.buf)
         end
       end)
       if opts.on_show then opts.on_show(self) end
@@ -100,6 +108,15 @@ local delta = setmetatable({}, {
   end
 })
 
+local cua_actions = {
+  quit = require 'edit.cmds'.quit,
+  copy = require 'edit.cmds'.copy,
+  paste = function()
+    local keys = ({ i = '\18+', s = '\15"+P' })[vim.fn.mode()]
+    if keys then vim.api.nvim_feedkeys(keys, 'n', false) end
+  end,
+}
+
 require 'snacks'.setup {
   bigfile = { enabled = true },
   explorer = { enabled = true },
@@ -111,11 +128,13 @@ require 'snacks'.setup {
   input = {
     enabled = true,
     win = {
+      relative = 'cursor',
       keys = {
         i_esc = { '<Esc>', 'cancel', mode = { 'i', 'v' } },
-        a_c_q = { '<C-Q>', 'quit', mode = { 'i', 'n', 'v' } },
+        c_c = { '<C-C>', 'copy', mode = { 's' } },
+        c_v = { '<C-V>', 'paste', mode = { 'i', 's' } },
       },
-      actions = { quit = require 'edit.cmds'.quit },
+      actions = cua_actions,
       on_win = function(win)
         win:on('WinLeave', function()
           if win:valid() then win:execute 'cancel' end
@@ -207,22 +226,35 @@ require 'snacks'.setup {
       },
       lsp_definitions = persist_global { layout = { hidden = { 'input' } } },
       lsp_references = persist_global { layout = { hidden = { 'input' } } },
+      lsp_symbols = persist_global { layout = {
+        preset = 'right',
+        hidden = { 'input' },
+      } },
       pickers = single_click { layout = 'vscode' },
       select = single_click { layout = {
         hidden = { 'input' },
         preview = false,
+        layout = { relative = 'cursor' },
       } },
       spelling = single_click { layout = { layout = { relative = 'win' } } },
     },
-    win = vim.tbl_map(function()
-      return {
-        keys = {
-          ['<Esc>'] = { 'cancel', mode = { 'i', 'n', 'v' } },
-          ['<C-Q>'] = { 'quit', mode = { 'i', 'n', 'v' } },
-        }
-      }
-    end, { input = true, list = true, preview = true }),
-    actions = { quit = require 'edit.cmds'.quit },
+    win = {
+      input = { keys = {
+        ['<Esc>'] = { 'cancel', mode = { 'i', 'n', 'v' } },
+        ['<C-Q>'] = { 'quit', mode = { 'i', 'n', 'v' } },
+        ['<C-C>'] = { 'copy', mode = { 's' } },
+        ['<C-V>'] = { 'paste', mode = { 'i', 's' } },
+      } },
+      list = { keys = {
+        ['<Esc>'] = { 'cancel', mode = { 'i', 'n', 'v' } },
+        ['<C-Q>'] = { 'quit', mode = { 'i', 'n', 'v' } },
+      } },
+      preview = { keys = {
+        ['<Esc>'] = { 'cancel', mode = { 'i', 'n', 'v' } },
+        ['<C-Q>'] = { 'quit', mode = { 'i', 'n', 'v' } },
+      } },
+    },
+    actions = cua_actions,
   },
   quickfile = { enabled = true },
   statuscolumn = {
@@ -248,10 +280,10 @@ _G.snacks_picker_close = function()
 end
 
 local group = vim.api.nvim_create_augroup('SnacksRefresh', { clear = true })
-local function refresh_pickers(source, buf)
+local function refresh_pickers(source, buf, always)
   for _, picker in ipairs(Snacks.picker.get { source = source }) do
     if not picker.closed and buf == vim.api.nvim_win_get_buf(picker.main) then
-      picker:find { refresh = true }
+      refresh(picker, buf, always)
     end
   end
 end
@@ -259,7 +291,18 @@ end
 vim.api.nvim_create_autocmd('DiagnosticChanged', {
   group = group,
   callback = vim.schedule_wrap(function(ev)
-    refresh_pickers('diagnostics_buffer', ev.buf)
+    if vim.api.nvim_buf_is_valid(ev.buf) then
+      refresh_pickers('diagnostics_buffer', ev.buf, true)
+    end
+  end)
+})
+
+vim.api.nvim_create_autocmd('BufEnter', {
+  group = group,
+  callback = vim.schedule_wrap(function(ev)
+    if vim.api.nvim_buf_is_valid(ev.buf) and vim.bo[ev.buf].buflisted then
+      refresh_pickers('lsp_symbols', ev.buf)
+    end
   end)
 })
 
@@ -286,6 +329,7 @@ actions.jump = function(...)
     local args = { ... }
     vim.api.nvim_create_autocmd('InsertLeave', {
       once = true,
+      nested = true,
       callback = function() jump(unpack(args)) end
     })
     vim.cmd.stopinsert()

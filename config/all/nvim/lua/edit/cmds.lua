@@ -61,9 +61,13 @@ M.quit = function()
   M.confirm(first, next, unpack(unsaved))
 end
 
+local smart_home = {
+  [true] = { 'g^', 'g0', '^', '0' },
+  [false] = { '^', '0' },
+}
 M.smart_home = function()
   local col = vim.api.nvim_win_get_cursor(0)[2]
-  for _, cmd in ipairs { 'g^', 'g0', '^', '0' } do
+  for _, cmd in ipairs(smart_home[vim.wo.wrap]) do
     vim.cmd.normal { cmd, bang = true }
     local new = vim.api.nvim_win_get_cursor(0)[2]
     if new < col then return end
@@ -71,11 +75,19 @@ M.smart_home = function()
   end
 end
 
+local smart_end = {
+  [true] = {
+    [true] = { 'g$', 'g_l', '$', 'l' },
+    [false] = { 'g$', 'g_', '$' },
+  },
+  [false] = {
+    [true] = { 'g_l', '$', 'l' },
+    [false] = { 'g_', '$' },
+  },
+}
 M.smart_end = function()
   local col = vim.api.nvim_win_get_cursor(0)[2]
-  for _, cmd in ipairs(
-    vim.fn.mode() == 'i' and { 'g_l', 'g$', '$', 'l' } or { 'g_', 'g$', '$' }
-  ) do
+  for _, cmd in ipairs(smart_end[vim.wo.wrap][vim.fn.mode() == 'i']) do
     vim.cmd.normal { cmd, bang = true }
     local new = vim.api.nvim_win_get_cursor(0)[2]
     if new > col then return end

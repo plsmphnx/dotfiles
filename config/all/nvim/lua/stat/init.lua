@@ -49,18 +49,16 @@ M.setup = function(c, n)
     _g(s.g)
     vim.go.statusline = sn
   end)
-  _a(g, 'BufWinEnter', nil, function(ev)
-    if not vim.b.__stat then
-      _l(s.c, s.n, ev.buf)
-      vim.b.__stat = true
-    end
-  end)
   _a(g, { 'BufEnter', 'WinEnter' }, nil, vim.schedule_wrap(function()
     if vim.bo.buflisted then
       if M.win and vim.api.nvim_win_is_valid(M.win) then
         vim.wo[M.win].statusline = nil
       end
       M.win = vim.api.nvim_get_current_win()
+      if not vim.b.__stat then
+        _l(s.c, s.n, vim.api.nvim_get_current_buf())
+        vim.b.__stat = true
+      end
       vim.wo.statusline = sc
     end
   end))

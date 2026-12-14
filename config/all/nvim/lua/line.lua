@@ -11,11 +11,18 @@ local function with_win(cb)
   end
 end
 
+local function is_last()
+  return #vim.tbl_filter(function(win)
+    return vim.api.nvim_win_get_config(win).relative == ""
+        and vim.bo[vim.api.nvim_win_get_buf(win)].buftype == ""
+  end, vim.api.nvim_tabpage_list_wins(0)) == 1
+end
+
 local function win_select(_, _, b)
   vim.api.nvim_win_call(vim.fn.getmousepos().winid, function()
     if b == 'l' then
       pick.win { source = 'buffers', enter = false }
-    elseif b == 'r' then
+    elseif b == 'r' and not is_last() then
       vim.api.nvim_win_close(0, false)
     end
   end)
@@ -65,6 +72,7 @@ require 'stat'.setup({
       end, vim.lsp.get_clients { bufnr = buf }))
       return clients ~= '' and ('%#Normal#\u{f013} ' .. clients)
     end,
+    mouse = function() Snacks.picker.lsp_symbols { enter = false } end,
   },
   {
     event = { OptionSet = 'filetype' },

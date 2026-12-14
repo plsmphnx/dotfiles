@@ -3,6 +3,7 @@ local clue = require 'mini.clue'
 for plug, config in pairs {
   ai = { silent = true },
   basics = { mappings = { basic = false }, silent = true },
+  bracketed = {},
   clue = {
     triggers = {
       { mode = 'n',          keys = '[' },
@@ -26,14 +27,7 @@ for plug, config in pairs {
   cmdline = {},
   colors = {},
   comment = {},
-  completion = {
-    delay = { signature = 10 ^ 8 },
-    fallback_action = function()
-      if #vim.lsp.get_clients { bufnr = 0 } == 0 then
-        vim.api.nvim_feedkeys('\14', 'n', false)
-      end
-    end,
-  },
+  completion = { delay = { signature = 10 ^ 8 } },
   diff = { view = {
     style = 'sign',
     signs = { add = '\u{2590}', change = '\u{2590}', delete = '\u{2582}' },

@@ -67,6 +67,7 @@ vim.keymap.set('n', 'grx',
 --------------------------------------------------------------------------------
 
 MiniKeymap.map_multistep('i', '<Tab>', { 'pmenu_accept' })
+MiniKeymap.map_multistep('i', '<CR>', { 'pmenu_accept' })
 
 vim.keymap.set('s', '/', '<Esc>gc', { remap = true, silent = true })
 
