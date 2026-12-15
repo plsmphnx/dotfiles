@@ -33,7 +33,7 @@ for plug, config in pairs {
     signs = { add = '\u{2590}', change = '\u{2590}', delete = '\u{2582}' },
   } },
   hipatterns = { highlighters = {
-    trailspace = { pattern = '%f[%s]%s*$', group = 'MiniTrailspace' },
+    trailspace = { pattern = '%f[%s]%s*$', group = 'Error' },
   } },
   icons = { default = { directory = { hl = 'MiniIconsGrey' } } },
   indentscope = {},
@@ -46,14 +46,7 @@ for plug, config in pairs {
   pairs = {},
   splitjoin = {},
   surround = { silent = true },
-  trailspace = {},
 } do require('mini.' .. plug).setup(config) end
-
-MiniColors.get_colorscheme():add_transparency {
-  float = true,
-  statuscolumn = true,
-  statusline = true,
-}:apply()
 
 local pairs_open = MiniPairs.open
 MiniPairs.open = function(ps, pat)
@@ -70,17 +63,3 @@ MiniPairs.closeopen = function(ps, pat)
 end
 
 vim.g.miniindentscope_disable = true
-
-vim.api.nvim_create_autocmd('FileType', {
-  pattern = 'snacks_*',
-  callback = function() vim.b.minicompletion_disable = true end
-})
-
-vim.api.nvim_create_autocmd('ModeChanged', {
-  group = vim.api.nvim_create_augroup('SnippetSelection', { clear = true }),
-  pattern = '*:[vV\22sS\19]',
-  callback = function()
-    vim.o.selection = vim.snippet and vim.snippet.active()
-        and 'inclusive' or 'exclusive'
-  end
-})

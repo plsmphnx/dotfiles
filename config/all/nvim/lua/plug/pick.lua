@@ -126,10 +126,7 @@ local delta = setmetatable({}, {
 local cua_actions = {
   quit = require 'edit.cmds'.quit,
   copy = require 'edit.cmds'.copy,
-  paste = function()
-    local keys = ({ i = '\18+', s = '\15"+P' })[vim.fn.mode()]
-    if keys then vim.api.nvim_feedkeys(keys, 'n', false) end
-  end,
+  paste = function() return ({ i = '\18+', s = '\15"+P' })[vim.fn.mode()] end,
 }
 
 require 'snacks'.setup {
@@ -147,7 +144,7 @@ require 'snacks'.setup {
       keys = {
         i_esc = { '<Esc>', 'cancel', mode = { 'i', 'v' } },
         c_c = { '<C-C>', 'copy', mode = { 's' } },
-        c_v = { '<C-V>', 'paste', mode = { 'i', 's' } },
+        c_v = { '<C-V>', 'paste', expr = true, mode = { 'i', 's' } },
       },
       actions = cua_actions,
       on_win = function(win)
@@ -250,7 +247,7 @@ require 'snacks'.setup {
         ['<Esc>'] = { 'cancel', mode = { 'i', 'n', 'v' } },
         ['<C-Q>'] = { 'quit', mode = { 'i', 'n', 'v' } },
         ['<C-C>'] = { 'copy', mode = { 's' } },
-        ['<C-V>'] = { 'paste', mode = { 'i', 's' } },
+        ['<C-V>'] = { 'paste', expr = true, mode = { 'i', 's' } },
       } },
       list = { keys = {
         ['<Esc>'] = { 'cancel', mode = { 'i', 'n', 'v' } },
@@ -286,7 +283,8 @@ _G.snacks_picker_close = function()
   end
 end
 
-local group = vim.api.nvim_create_augroup('SnacksRefresh', { clear = true })
+local group = vim.api.nvim_create_augroup('SnacksCustom', { clear = true })
+
 local function refresh_pickers(source, buf, always)
   for _, picker in ipairs(Snacks.picker.get { source = source }) do
     if not picker.closed and buf == vim.api.nvim_win_get_buf(picker.main) then
@@ -311,14 +309,6 @@ vim.api.nvim_create_autocmd('BufEnter', {
       refresh_pickers('lsp_symbols', ev.buf)
     end
   end)
-})
-
-vim.api.nvim_create_autocmd('VimEnter', {
-  group = group,
-  callback = function()
-    require 'snacks.picker.util.history'
-    vim.api.nvim_clear_autocmds { group = 'snacks_history' }
-  end
 })
 
 M.win = function(opts)

@@ -43,7 +43,7 @@ end
 vim.api.nvim_del_augroup_by_name 'nvim.popupmenu'
 
 vim.api.nvim_create_autocmd('MenuPopup', {
-  group = vim.api.nvim_create_augroup('MenuPopup', { clear = true }),
+  group = vim.api.nvim_create_augroup('DynMenuPopup', { clear = true }),
   callback = function(ev)
     vim.cmd.aunmenu 'PopUp'
     for _, e in ipairs((vim.b[ev.buf].menu or M.default)(ev) or {}) do

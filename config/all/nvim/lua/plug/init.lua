@@ -48,3 +48,15 @@ require 'guess-indent'.setup {}
 
 require 'plug.mini'
 require 'plug.pick'
+
+MiniColors.get_colorscheme():add_transparency {
+  float = true,
+  statuscolumn = true,
+  statusline = true,
+}:apply()
+
+vim.api.nvim_create_autocmd('FileType', {
+  group = vim.api.nvim_create_augroup('DisableComplete', { clear = true }),
+  pattern = 'snacks_*',
+  callback = function() vim.b.minicompletion_disable = true end
+})

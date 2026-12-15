@@ -35,7 +35,7 @@ require 'edit.util'.opts {
   softtabstop = 4,
 
   foldmethod = 'expr',
-  foldexpr = 'v:lua.vim.treesitter.foldexpr()',
+  foldexpr = vim.treesitter.foldexpr,
   foldtext = '',
   foldlevel = 99,
   foldlevelstart = 99,

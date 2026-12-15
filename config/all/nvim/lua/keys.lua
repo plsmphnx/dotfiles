@@ -67,7 +67,7 @@ vim.keymap.set('n', 'grx',
 --------------------------------------------------------------------------------
 
 MiniKeymap.map_multistep('i', '<Tab>', { 'pmenu_accept' })
-MiniKeymap.map_multistep('i', '<CR>', { 'pmenu_accept' })
+MiniKeymap.map_multistep('i', '<CR>', { 'pmenu_accept', 'minipairs_cr' })
 
 vim.keymap.set('s', '/', '<Esc>gc', { remap = true, silent = true })
 
@@ -95,23 +95,22 @@ end, { silent = true })
 --------------------------------------------------------------------------------
 
 local timer = vim.uv.new_timer()
-local function replay(key)
-  if timer:is_active() then timer:stop() end
-  vim.api.nvim_feedkeys(vim.keycode(key), 'n', false)
-end
 
-vim.keymap.set({ '', 'i' }, '<LeftMouse>', function()
-  replay '<LeftMouse>'
+vim.keymap.set({ 'i', 'n', 's', 'x' }, '<LeftMouse>', function()
+  if timer:is_active() then timer:stop() end
   local winid = vim.fn.getmousepos().winid
   timer:start(500, 0, vim.schedule_wrap(function()
     if vim.api.nvim_get_current_win() == winid then vim.lsp.buf.hover() end
   end))
-end, { silent = true })
+  return '<LeftMouse>'
+end, { expr = true, silent = true })
 
-vim.keymap.set({ '', 'i' }, '<LeftDrag>', function()
-  replay '<LeftDrag>'
-end, { silent = true })
+vim.keymap.set({ 'i', 'n', 's', 'x' }, '<LeftDrag>', function()
+  if timer:is_active() then timer:stop() end
+  return '<LeftDrag>'
+end, { expr = true, silent = true })
 
-vim.keymap.set({ '', 'i' }, '<LeftRelease>', function()
-  replay '<LeftRelease>'
-end, { silent = true })
+vim.keymap.set({ 'i', 'n', 's', 'x' }, '<LeftRelease>', function()
+  if timer:is_active() then timer:stop() end
+  return '<LeftRelease>'
+end, { expr = true, silent = true })

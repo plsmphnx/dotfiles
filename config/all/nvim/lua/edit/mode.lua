@@ -27,14 +27,14 @@ end
 
 local vis = { char = 'v', line = 'V', block = '\22' }
 local sel = { inclusive = '', exclusive = 'l' }
-_G.visual_operator = function(mode)
+local function visual_operator(mode)
   local cmd = '`[' .. vis[mode] .. '`]' .. sel[vim.o.selection]
   vim.cmd.normal { cmd, bang = true }
 end
 for _, key in ipairs { 'v', 'V', '\22' } do
   vim.keymap.set('n', key, function()
     if #vim.api.nvim_get_mode().mode == 1 then return key end
-    vim.o.operatorfunc = 'v:lua.visual_operator'
+    vim.o.operatorfunc = visual_operator
     return 'g@'
   end, { expr = true, silent = true })
 end
