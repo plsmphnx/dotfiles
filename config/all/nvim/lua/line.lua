@@ -21,7 +21,7 @@ end
 local function win_select(_, _, b)
   vim.api.nvim_win_call(vim.fn.getmousepos().winid, function()
     if b == 'l' then
-      pick.win { source = 'buffers', enter = false }
+      pick.win { source = 'buffers' }
     elseif b == 'r' and not is_last() then
       vim.api.nvim_win_close(0, false)
     end
@@ -59,9 +59,7 @@ require 'stat'.setup({
       local status = vim.diagnostic.status(buf):gsub(':', ' ')
       return status ~= '' and (status .. ' ')
     end,
-    mouse = with_win(function()
-      pick.win { source = 'diagnostics_buffer', enter = false }
-    end),
+    mouse = with_win(function() pick.win { source = 'diagnostics_buffer' } end),
   },
   '%*%= ',
   {
@@ -72,7 +70,7 @@ require 'stat'.setup({
       end, vim.lsp.get_clients { bufnr = buf }))
       return clients ~= '' and ('%#Normal#\u{f013} ' .. clients)
     end,
-    mouse = function() Snacks.picker.lsp_symbols { enter = false } end,
+    mouse = function() Snacks.picker.lsp_symbols() end,
   },
   {
     event = { OptionSet = 'filetype' },

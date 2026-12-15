@@ -2,16 +2,8 @@ local M = {}
 
 local icon = require 'icon'
 
-local function list_focused(self)
-  return not self.closed and self.list.win.win == vim.api.nvim_get_current_win()
-end
-
-local function list_mouse(action)
-  return function(self)
-    if vim.fn.getmousepos().winid == self.list.win.win then
-      self:action(action)
-    end
-  end
+local function focused(self, win)
+  return not self.closed and self[win].win.win == vim.api.nvim_get_current_win()
 end
 
 local function refresh(self, buf, always)
@@ -23,53 +15,77 @@ local function refresh(self, buf, always)
   end
 end
 
-local function single_click(...)
-  return vim.tbl_deep_extend('force', {
-    win = { list = { keys = { ['<LeftRelease>'] = 'mouse_confirm' } } },
-    actions = { mouse_confirm = list_mouse 'confirm' },
-  }, ...)
+local function with_cb(name, defs, opts)
+  return vim.tbl_deep_extend('force', defs, opts or {}, {
+    [name] = function(...)
+      defs[name](...)
+      if opts[name] then opts[name](...) end
+    end
+  })
 end
 
-local function persist(...)
-  return vim.tbl_deep_extend('force', {
+local function add_mouse(action, opts)
+  local keys, actions = {}, {}
+  for key, act in pairs(action) do
+    local k, a = '<' .. key .. 'Mouse>', 'mouse_' .. key
+    keys[k] = { a .. '_down', expr = true }
+    keys['<' .. key .. 'Release>'] = a .. '_up'
+    actions[a .. '_down'] = function(self)
+      self.touched = true
+      return k
+    end
+    actions[a .. '_up'] = function(self)
+      if self.touched then self:action(act) end
+    end
+  end
+  return with_cb('on_show', {
+    win = { list = { keys = keys } },
+    actions = actions,
+    on_show = vim.schedule_wrap(function(self)
+      if focused(self, 'input') then self.touched = true end
+    end),
+  }, opts)
+end
+
+local function single_click(opts)
+  return add_mouse({ Left = 'confirm' }, opts)
+end
+
+local function persist(opts)
+  return add_mouse({ Left = { 'jump', 'focus_list' } }, with_cb('on_change', {
     auto_close = false,
     jump = { close = false },
     on_change = function(self, item)
-      if item and list_focused(self) then
+      if item and focused(self, 'list') and self.touched then
         vim.schedule(function()
-          if self:current() == item and list_focused(self) then
+          if self:current() == item and focused(self, 'list') then
             self:action { 'jump', 'focus_list' }
           end
         end)
       end
     end,
-    win = { list = { keys = { ['<LeftRelease>'] = 'mouse_jump' } } },
-    actions = {
-      confirm = { 'jump', 'close' },
-      mouse_jump = list_mouse { 'jump', 'focus_list' },
-    },
-  }, ...)
+    actions = { confirm = { 'jump', 'close' } },
+  }, opts))
 end
 
-local function persist_global(...)
-  return persist({
+local function persist_global(opts)
+  return persist(with_cb('on_show', {
     layout = { preset = 'bottom', preview = false },
     on_show = function(self)
       self.list.win:on('WinEnter', function()
         if not self.closed then self._main:update() end
       end)
     end,
-  }, ...)
+  }, opts))
 end
 
 local function win_local(opts)
-  return vim.tbl_deep_extend('force', {
+  return with_cb('on_show', {
     layout = {
       preset = 'ivy',
       preview = false,
       layout = { relative = 'win', row = -2 ^ -1024 },
     },
-  }, opts or {}, {
     on_show = function(self)
       self.layout.root:on('WinResized', function()
         if vim.list_contains(vim.v.event.windows, self.main) then
@@ -81,9 +97,8 @@ local function win_local(opts)
           refresh(self, ev.buf)
         end
       end)
-      if opts.on_show then opts.on_show(self) end
     end,
-  })
+  }, opts)
 end
 
 local function persist_local(opts) return persist(win_local(opts)) end
@@ -91,13 +106,13 @@ local function persist_local(opts) return persist(win_local(opts)) end
 local explorer_menu = {}
 for mode, prefix in pairs { [''] = '', i = '<Esc>' } do
   vim.list_extend(explorer_menu, {
-    { mode, '\u{f0214} \u{2502}Create', prefix .. 'a',     true },
-    { mode, '-1-',                      '<Nop>' },
-    { mode, '\u{eb57} \u{2502}HSplit',  prefix .. '<C-S>', true },
-    { mode, '\u{eb56} \u{2502}VSplit',  prefix .. '<C-V>', true },
-    { mode, '-2-',                      '<Nop>' },
-    { mode, '\u{f0455} \u{2502}Rename', prefix .. 'r',     true },
-    { mode, '\u{f01b4} \u{2502}Delete', prefix .. 'd',     true },
+    { mode, '\u{f0214}', 'Create', prefix .. 'a',     true },
+    { mode, false,       '-1-',    '<Nop>' },
+    { mode, '\u{eb57}',  'HSplit', prefix .. '<C-S>', true },
+    { mode, '\u{eb56}',  'VSplit', prefix .. '<C-V>', true },
+    { mode, false,       '-2-',    '<Nop>' },
+    { mode, '\u{f0455}', 'Rename', prefix .. 'r',     true },
+    { mode, '\u{f01b4}', 'Delete', prefix .. 'd',     true },
   })
 end
 
@@ -161,22 +176,14 @@ require 'snacks'.setup {
       sidebar = { layout = { width = 1 / 5 } },
     },
     sources = {
-      buffers = win_local {
+      buffers = win_local(add_mouse({ Left = 'confirm', Right = 'bufdelete' }, {
         layout = { hidden = { 'input' } },
         sort_lastused = false,
         matcher = { sort_empty = true },
         sort = { fields = { 'file:asc' } },
         win = { list = {
-          keys = {
-            ['<LeftRelease>'] = 'mouse_confirm',
-            ['<RightRelease>'] = 'mouse_delete',
-          },
           on_buf = function(win) vim.b[win.buf].menu = function() end end
         } },
-        actions = {
-          mouse_confirm = list_mouse 'confirm',
-          mouse_delete = list_mouse 'bufdelete',
-        },
         on_show = function(self)
           local buf = vim.api.nvim_win_get_buf(self.main)
           for _, item in ipairs(self:items()) do
@@ -184,7 +191,7 @@ require 'snacks'.setup {
             self.list:move(1)
           end
         end,
-      },
+      })),
       diagnostics_buffer = persist_local { layout = { hidden = { 'input' } } },
       explorer = single_click {
         layout = { hidden = { 'input' } },
@@ -192,7 +199,7 @@ require 'snacks'.setup {
           keys = { ['<Esc>'] = false },
           on_buf = function(win)
             vim.b[win.buf].menu = function() return explorer_menu end
-          end
+          end,
         } },
       },
       filetype = single_click {
