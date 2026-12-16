@@ -36,21 +36,3 @@ vim.api.nvim_create_autocmd('CmdlineLeave', {
   group = group,
   callback = function() vim.o.cmdheight = 0 end
 })
-
-vim.api.nvim_create_autocmd('VimEnter', {
-  group = group,
-  once = true,
-  callback = function()
-    for _, g in ipairs {
-      'gzip',
-      'MiniIndentscope',
-      'Network',
-      'nvim.dir',
-      'nvim.net.remotefile',
-      'nvim.shada',
-      'nvim.zip',
-      'snacks_history',
-      'tar',
-    } do vim.api.nvim_clear_autocmds { group = g } end
-  end
-})

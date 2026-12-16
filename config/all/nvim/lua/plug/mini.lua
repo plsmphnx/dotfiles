@@ -1,7 +1,12 @@
 local clue = require 'mini.clue'
 
 for plug, config in pairs {
-  ai = { silent = true },
+  ai = { mappings = {
+    around_next = 'a.',
+    inside_next = 'i.',
+    around_last = 'a,',
+    inside_last = 'i,',
+  }, silent = true },
   basics = { mappings = { basic = false }, silent = true },
   bracketed = {},
   clue = {

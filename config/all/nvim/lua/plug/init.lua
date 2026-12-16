@@ -60,3 +60,14 @@ vim.api.nvim_create_autocmd('FileType', {
   pattern = 'snacks_*',
   callback = function() vim.b.minicompletion_disable = true end
 })
+
+vim.api.nvim_create_autocmd('VimEnter', {
+  group = group,
+  once = true,
+  callback = function()
+    for _, g in ipairs {
+      'MiniIndentscope',
+      'snacks_history',
+    } do vim.api.nvim_clear_autocmds { group = g } end
+  end
+})
