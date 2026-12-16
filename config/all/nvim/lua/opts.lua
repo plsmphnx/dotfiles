@@ -13,7 +13,7 @@ require 'edit.util'.opts {
   cmdheight = 0,
   cursorline = vim.g.project ~= nil,
   colorcolumn = vim.g.project and '80,120' or '',
-  shortmess = vim.opt.shortmess + 'I',
+  shortmess = vim.opt.shortmess + 'Iu',
   fillchars = {
     eob = ' ',
     lastline = '\u{2026}',

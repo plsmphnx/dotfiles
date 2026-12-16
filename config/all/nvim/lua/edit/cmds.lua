@@ -4,9 +4,9 @@ local util = require 'edit.util'
 
 local function save(buf)
   if buf and buf ~= vim.api.nvim_get_current_buf() then
-    vim.api.nvim_buf_call(buf, vim.cmd.update)
+    vim.api.nvim_buf_call(buf, save)
   else
-    vim.cmd.update()
+    vim.cmd.update { mods = { silent = true } }
   end
 end
 

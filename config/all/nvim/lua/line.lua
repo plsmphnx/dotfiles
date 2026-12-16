@@ -13,8 +13,8 @@ end
 
 local function is_last()
   return #vim.tbl_filter(function(win)
-    return vim.api.nvim_win_get_config(win).relative == ""
-        and vim.bo[vim.api.nvim_win_get_buf(win)].buftype == ""
+    return vim.api.nvim_win_get_config(win).relative == ''
+        and vim.bo[vim.api.nvim_win_get_buf(win)].buftype == ''
   end, vim.api.nvim_tabpage_list_wins(0)) == 1
 end
 
