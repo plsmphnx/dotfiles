@@ -12,5 +12,6 @@ util.opts {
 
 require 'edit.mode'
 require 'edit.keys'
+require 'edit.move'
 
 return M

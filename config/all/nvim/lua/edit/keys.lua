@@ -24,24 +24,3 @@ util.keys {
   },
   c = { c_v = '<C-R>+' },
 }
-
-for mode, cmd in pairs {
-  i = { '<Cmd>normal! %s<CR>', '<C-O>v%s' },
-  n = { '%s', 'v%s' },
-  x = { '<Esc>%s', '%s' },
-  s = { '<Esc>%s', '<C-O>%s' },
-} do
-  for key, map in pairs {
-    Down = { 'gj', '<C-N>', '$l', vim.api.nvim_buf_line_count },
-    Up = { 'gk', '<C-P>', '0', function(_) return 1 end },
-  } do
-    for idx, mod in ipairs { '', 'S-' } do
-      local move, jump = cmd[idx]:format(map[1]), cmd[idx]:format(map[3])
-      vim.keymap.set(mode, '<' .. mod .. key .. '>', function()
-        if vim.fn.pumvisible() == 1 then return map[2] end
-        if vim.api.nvim_win_get_cursor(0)[1] == map[4](0) then return jump end
-        return move
-      end, { silent = true, expr = true })
-    end
-  end
-end

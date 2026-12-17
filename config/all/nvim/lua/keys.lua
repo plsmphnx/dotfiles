@@ -21,13 +21,6 @@ util.keys {
     a_scrollwheelup = '<ScrollWheelLeft>',
     a_scrollwheeldown = '<ScrollWheelRight>',
   },
-  [{ 'i', 'n' }] = {
-    Home = cmds.smart_home,
-    End = cmds.smart_end,
-  },
-  [{ 'i' }] = {
-    s_tab = '<C-D>',
-  },
   [{ 'v' }] = {
     tab = '>gv',
     s_tab = '<gv',
@@ -66,22 +59,23 @@ vim.keymap.set('n', 'grx',
 
 --------------------------------------------------------------------------------
 
-MiniKeymap.map_multistep('i', '<Tab>', { 'pmenu_accept' })
+local dedent = {
+  condition = function() return true end,
+  action = function() return '<C-D>' end,
+}
+MiniKeymap.map_multistep('i', '<Tab>', { 'pmenu_accept', 'vimsnippet_next' })
+MiniKeymap.map_multistep('i', '<S-Tab>', { 'vimsnippet_prev', dedent })
 MiniKeymap.map_multistep('i', '<CR>', { 'pmenu_accept', 'minipairs_cr' })
 
-vim.keymap.set('s', '/', '<Esc>gc', { remap = true, silent = true })
-
-for l, r in pairs {
-  ['('] = ')',
-  ['['] = ']',
-  ['{'] = '}',
-  ['<'] = '>',
-  ["'"] = "'",
-  ['"'] = '"',
-  ['`'] = '`',
-} do
-  vim.keymap.set('s', l, '<Esc>sa' .. r, { remap = true, silent = true })
+local function mini_sel_map(key, cmd)
+  cmd = '<Esc>' .. cmd .. '<Esc>'
+  vim.keymap.set('s', key, cmd, { remap = true, silent = true })
 end
+
+mini_sel_map('/', 'gc')
+
+local lr = '()[]{}<>\'\'""``'
+for i = 1, #lr, 2 do mini_sel_map(lr:sub(i, i), 'sa' .. lr:sub(i, i + 1)) end
 
 vim.keymap.set('', '<S-CR>', function()
   MiniJump2d.start {

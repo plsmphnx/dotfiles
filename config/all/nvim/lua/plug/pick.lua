@@ -17,10 +17,10 @@ end
 
 local function with_cb(name, defs, opts)
   return vim.tbl_deep_extend('force', defs, opts or {}, {
-    [name] = function(...)
+    [name] = opts[name] and function(...)
       defs[name](...)
-      if opts[name] then opts[name](...) end
-    end
+      opts[name](...)
+    end or defs[name]
   })
 end
 
