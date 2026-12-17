@@ -1,6 +1,6 @@
 local M = {}
 
-local util = require 'edit.util'
+local util = require 'util'
 
 local function save(buf)
   if buf and buf ~= vim.api.nvim_get_current_buf() then

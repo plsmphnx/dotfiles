@@ -23,7 +23,6 @@ vim.diagnostic.config {
 require 'vim._core.ui2'.enable { msg = { targets = 'msg' } }
 
 require 'plug'
-require 'edit'
 require 'opts'
 require 'keys'
 require 'menu'

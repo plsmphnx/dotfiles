@@ -55,8 +55,10 @@ MiniColors.get_colorscheme():add_transparency {
   statusline = true,
 }:apply()
 
+local group = vim.api.nvim_create_augroup('PluginDisable', { clear = true })
+
 vim.api.nvim_create_autocmd('FileType', {
-  group = vim.api.nvim_create_augroup('DisableComplete', { clear = true }),
+  group = group,
   pattern = 'snacks_*',
   callback = function() vim.b.minicompletion_disable = true end
 })
@@ -65,9 +67,12 @@ vim.api.nvim_create_autocmd('VimEnter', {
   group = group,
   once = true,
   callback = function()
-    for _, g in ipairs {
-      'MiniIndentscope',
-      'snacks_history',
-    } do vim.api.nvim_clear_autocmds { group = g } end
+    for g, r in pairs {
+      MiniIndentscope = false,
+      snacks_history = 'snacks.picker.util.history',
+    } do
+      if r then require(r) end
+      vim.api.nvim_clear_autocmds { group = g }
+    end
   end
 })

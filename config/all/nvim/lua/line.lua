@@ -11,11 +11,12 @@ local function with_win(cb)
   end
 end
 
-local function is_last()
-  return #vim.tbl_filter(function(win)
-    return vim.api.nvim_win_get_config(win).relative == ''
-        and vim.bo[vim.api.nvim_win_get_buf(win)].buftype == ''
-  end, vim.api.nvim_tabpage_list_wins(0)) == 1
+local function is_last(win)
+  local all = vim.tbl_filter(function(w)
+    return vim.api.nvim_win_get_config(w).relative == ''
+        and vim.bo[vim.api.nvim_win_get_buf(w)].buftype == ''
+  end, vim.api.nvim_tabpage_list_wins(0))
+  return #all == 1 and all[1] == win
 end
 
 local function win_select(_, _, b)
@@ -28,7 +29,7 @@ local function win_select(_, _, b)
   end)
 end
 
-require 'stat'.setup({
+require 'nano.statline'.setup({
   {
     event = 'ModeChanged',
     value = function()

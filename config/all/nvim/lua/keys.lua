@@ -1,5 +1,5 @@
-local cmds = require 'edit.cmds'
-local util = require 'edit.util'
+local cmds = require 'cmds'
+local util = require 'util'
 local pick = require 'plug.pick'
 
 util.keys {
@@ -27,12 +27,40 @@ util.keys {
   },
   [{ '' }] = {
     c_z = '<Nop>',
+  },
+  [{ 'i' }] = {
+    esc = '<C-O>',
+    c_v = '<C-R>+',
+    c_a = '<Esc>gg0VG$',
+    c_z = '<Cmd>undo<CR>',
+    c_y = '<Cmd>redo<CR>',
+    ['2-LeftMouse'] = '<C-O>viw',
+  },
+  [{ 's' }] = {
+    esc = '<C-O>',
+    c_x = '<C-O>"+x',
+    c_c = cmds.copy,
+    c_v = '<C-O>"+P',
+    c_a = '<Esc>gg0VG$',
+    c_z = '<Esc>u',
+    c_y = '<Esc><C-R>',
+  },
+  [{ 'c' }] = {
+    c_v = '<C-R>+',
   }
 }
 
 for _, c in ipairs { ',', '.', ';', ':', '!', '?', '=', '<CR>' } do
   vim.keymap.set('i', c, c .. '<C-G>u', { silent = true, nowait = true })
 end
+
+require 'nano.movement'.setup()
+require 'nano.textedit'.setup {
+  i = '<S-Esc>',
+  n = '<Esc>',
+  s = '<S-Esc>',
+  x = '<Esc>',
+}
 
 --------------------------------------------------------------------------------
 

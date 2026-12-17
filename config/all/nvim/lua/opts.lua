@@ -1,11 +1,17 @@
-local stat = require 'stat'
+local stat = require 'nano.statline'
 function _G.title()
   return vim.api.nvim_eval_statusline('%t%m%r', {
     winid = vim.api.nvim_win_is_valid(stat.win or 0) and stat.win or nil
   }).str
 end
 
-require 'edit.util'.opts {
+require 'util'.opts {
+  selection = 'exclusive',
+  virtualedit = 'onemore',
+  keymodel = 'startsel,stopsel',
+  backspace = 'indent,eol,start',
+  whichwrap = '<,>,[,]',
+
   title = not vim.g.present,
   titlestring = vim.g.present and '' or '%{v:lua.title()}',
   laststatus = vim.g.present and 0 or 2,

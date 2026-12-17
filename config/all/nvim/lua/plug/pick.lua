@@ -124,8 +124,8 @@ local delta = setmetatable({}, {
 })
 
 local cua_actions = {
-  quit = require 'edit.cmds'.quit,
-  copy = require 'edit.cmds'.copy,
+  quit = require 'cmds'.quit,
+  copy = require 'cmds'.copy,
   paste = function() return ({ i = '\18+', s = '\15"+P' })[vim.fn.mode()] end,
 }
 
